@@ -16585,6 +16585,8 @@
         openMp: 50,
         convertHp: 70,
         convertMp: 30,
+        restMp: 0,
+        restMpTo: 80,
         buffs: {}
       }, _0x1ae876.auto || {});
       _0x5c9010(_0x1ae876);
@@ -16935,6 +16937,7 @@
         hp: _0x218ffb.hp,
         maxHp: _0x218ffb.maxHp,
         mp: _0x218ffb.mp,
+        resting: !!_0x218ffb._rest,
         maxMp: _0x218ffb.maxMp,
         ac: _0x218ffb.ac,
         mr: _0x218ffb.mr,
@@ -20297,6 +20300,27 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       }
       return _0xhurt > 0 && _0xrank < 2 && _0xhurt + _0xrank < 3;
     };
+    // 魔力休息：MP 低於 restMp% 就停手（不主動開新怪），等回到 restMpTo% 再繼續；正在打你的怪照樣還手（判斷跟 _0x50b18a 怪物出手條件一致）
+    const __kolaThreat = (_0xm, _0xi) => !!_0xm && _0xm.hp > 0 && (_0x39ac12 ? _0xm.hp < _0xm.maxHp || _0xi < __kolaMobBase(_0x4167d7(_0x497ad9)) && (__kolaAggro(_0xm) || __kolaAssistOff(_0xm, _0xi, __kolaMobBase(_0x4167d7(_0x497ad9)))) : !window.__kolaFar || !window.__kolaFar[_0xi]);
+    const __kolaRestTick = _0xc => {
+      const _0xa = _0xc.auto || {};
+      const _0xlo = Math.min(100, +_0xa.restMp || 0);
+      const _0xhi = Math.max(_0xlo, Math.min(100, _0xa.restMpTo == null || _0xa.restMpTo === "" ? 80 : +_0xa.restMpTo || 0));
+      const _0xp = _0xc.maxMp > 0 ? _0xc.mp / _0xc.maxMp * 100 : 100;
+      const _0xwas = !!_0xc._rest;
+      if (!(_0xlo > 0) || _0x24c05e !== "combat" || !(_0xc.maxMp > 0)) _0xc._rest = false;
+      else if (_0xp < _0xlo) _0xc._rest = true;
+      else if (_0xp >= _0xhi) _0xc._rest = false;
+      return _0xwas !== !!_0xc._rest;
+    };
+    const __kolaRestTarget = () => {
+      if (!_0x29e19e || !_0x29e19e._rest) return true;
+      if (__kolaThreat(_0x412d79[_0x3b761e], _0x3b761e)) return true;
+      const _0xi = _0x412d79.findIndex((_0xm, _0xj) => __kolaThreat(_0xm, _0xj));
+      if (_0xi < 0) return false;
+      _0x3b761e = _0xi;
+      return true;
+    };
     function _0x50b18a(_0x5612d4, _0x28d4a0) {
       const _0xcaf23c = _0x99b6df();
       _0x412d79.filter(Boolean).forEach(_0x398934 => {
@@ -20450,9 +20474,17 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
             _0x239930();
             _0x27779d();
           }
+          if (__kolaRestTick(_0x29e19e)) {
+            if (!_0x39ac12) {
+              _0xbe0b42(_0x29e19e._rest ? "😪 魔力不足，停下來休息（不主動開怪）" : "💪 魔力恢復了，繼續打怪");
+            }
+            _0x27779d();
+          }
           if (_0x24c05e === "combat" && (_0x520f8f += (window.__kolaHold ? 0 : _0x24c05e === "combat" ? window.__wbSpeedMultiplier || 1 : 1) * 0.1) >= _0x29e19e.aspd - 1e-9 && (!((_0x29e19e.stunUntil || 0) > _0x99b6df()) || !(_0x520f8f = 0, true))) {
             _0x520f8f = Math.max(0, Math.min(_0x520f8f - _0x29e19e.aspd, 0.1));
-            _0x5898ff();
+            if (__kolaRestTarget()) {
+              _0x5898ff();
+            }
           }
           if (_0x24c05e === "combat" && _0x29e19e.hp > 0 && function (_0x4d3705) {
             const _0x59fbda = _0x4d3705.auto;
@@ -20472,6 +20504,9 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
               const _0x40d1ac = _0x39c88c => _0x412d79[_0x39c88c] && _0x412d79[_0x39c88c].hp > 0;
               if (!_0x40d1ac(_0x3b761e) && _0x412d79.some((_0x6104a5, _0x94ce4b) => _0x40d1ac(_0x94ce4b))) {
                 _0x3b761e = _0x5b54af();
+              }
+              if (!__kolaRestTarget()) {
+                return;
               }
               const _0x28e00f = [];
               for (let _0x33bc62 = 0; _0x33bc62 < _0x138e51.cnt; _0x33bc62++) {
