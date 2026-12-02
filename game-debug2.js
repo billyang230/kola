@@ -20601,7 +20601,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         return Math.max(1, _0x48984f(_0x1f3856.lv) + Math.floor(_0x1f3856.lv / 2) + Math.floor(_0x5b8345 * _0x5d2eb1.level / 60) + _0x547ee4.sumDmg - Math.floor(Math.max(0, -_0x3c8c06.ac) / 4));
       }
     }
-    const _0x5e4a85 = 43200;
+    const _0x5e4a85 = 86400; // 離線掛機收益上限 24 小時
     function _0x3415c6(_0x347da5, _0x117347) {
       const _0x2b705e = _0x29e19e;
       if (_0x24c05e === "lobby") {
