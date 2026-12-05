@@ -16586,6 +16586,8 @@
         convertMp: 30,
         restMp: 0,
         restMpTo: 80,
+        restockAt: 0,
+        restockTo: 200,
         buffs: {}
       }, _0x1ae876.auto || {});
       _0x5c9010(_0x1ae876);
@@ -20418,6 +20420,70 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
  zone_37:"town_ivory_tower",zone_38:"town_ivory_tower",zone_39:"town_ivory_tower",zone_40:"town_ivory_tower",zone_41:"town_ivory_tower",
  twilight_mt:"town_witon",rastabad_cave1:"town_witon",rastabad_cave2:"town_witon",rastabad_cave3:"town_witon",rastabad_gate:"town_witon",rastabad_beast:"town_witon",dark_magic_lab:"town_witon",necro_training:"town_witon",elder_room:"town_witon"};
     const __kNearTown = (z) => z ? (__kNT[z] || (/^pride_f/.test(z) ? "town_witon" : null)) : null;
+    // 藥水剩幾瓶自動回城補貨：auto.restockAt（0 = 關閉）、auto.restockTo（補到幾瓶）。
+    // 即時：回最近的村莊買完，3 秒後自動回原地圖繼續掛；離線結算：直接扣金幣補進背包（等同回城一趟）。
+    const __kPotName = _0xa => ({ potion_heal: "紅色藥水", potion_strong: "橙色藥水", potion_ult: "白色藥水" })[_0xa] || "紅色藥水";
+    const __kPotCnt = (_0xc, _0xn) => (_0xc.inv || []).reduce((_0xs, _0xi) => _0xs + (_0xi.n === _0xn && !_0xi.lock && !_0xi.en ? _0xi.cnt || 0 : 0), 0);
+    const __kRestockPlan = (_0xc, _0xhave) => {
+      const _0xa = _0xc.auto || {};
+      const _0xat = Math.max(0, Math.floor(+_0xa.restockAt || 0));
+      if (!_0xat) return null;
+      const _0xn = __kPotName(_0xa.potType);
+      const _0xp = (_0x151d8e[_0xn] || {}).buy || 0;
+      if (!_0xp) return null;
+      const _0xto = Math.max(_0xat + 1, Math.min(9999, Math.floor(+_0xa.restockTo || 0) || 200));
+      const _0xbuy = Math.max(0, Math.min(_0xto - _0xhave, Math.floor((_0xc.gold || 0) / _0xp)));
+      return { at: _0xat, to: _0xto, name: _0xn, price: _0xp, buy: _0xbuy };
+    };
+    function __kolaRestock(_0xc) {
+      if (!_0xc || _0x24c05e !== "combat" || !(_0xc.hp > 0) || _0x4fecf8 || _0x106d82.guest || _0x497ad9 === "oblivion_island") return false;
+      const _0xa = _0xc.auto || {};
+      if (!(+_0xa.restockAt > 0)) return false;
+      if ((_0xc.restockCd || 0) > _0x99b6df()) return false;
+      const _0xzone = _0x4167d7(_0x497ad9);
+      if (!_0xzone || _0xzone.safe) return false;
+      const _0xn = __kPotName(_0xa.potType);
+      const _0xhave = __kPotCnt(_0xc, _0xn);
+      const _0xpl = __kRestockPlan(_0xc, _0xhave);
+      if (!_0xpl || _0xhave > _0xpl.at) return false;
+      // 錢不夠補到門檻以上就不跑（不然會一直來回）；10 分鐘提醒一次
+      if (_0xhave + _0xpl.buy <= _0xpl.at) {
+        _0xc.restockCd = _0x99b6df() + 600000;
+        _0xbe0b42("⚠ " + _0xn + "剩 " + _0xhave + " 瓶，金幣不夠回城補貨（10 分鐘後再試）");
+        return false;
+      }
+      _0xc.restockCd = _0x99b6df() + 30000;
+      const _0xcost = _0xpl.buy * _0xpl.price;
+      const _0xtown = _0x4167d7(__kNearTown(_0x497ad9)) || _0x4167d7(_0xc.home) || _0x4167d7(_0x4345b7);
+      const _0xtn = _0xtown ? _0xtown.name : "村莊";
+      if (_0x39ac12 || !_0xtown) {
+        _0xc.gold -= _0xcost;
+        _0xb6040(_0xn, _0xpl.buy);
+        if (_0x113bbf) {
+          const _0xr = _0x113bbf.restock = _0x113bbf.restock || { trips: 0, n: 0, gold: 0 };
+          _0xr.trips++; _0xr.n += _0xpl.buy; _0xr.gold += _0xcost;
+        }
+        if (!_0x39ac12) _0xbe0b42("🧪 " + _0xn + "剩 " + _0xhave + " 瓶，補貨 " + _0xpl.buy + " 瓶（-" + _0xcost.toLocaleString() + " 金）");
+        return true;
+      }
+      const _0xback = _0x497ad9;
+      _0xa03d01.setZone(_0xtown.id);
+      _0xc.gold -= _0xcost;
+      _0xb6040(_0xn, _0xpl.buy);
+      _0xbe0b42("🧪 " + _0xn + "剩 " + _0xhave + " 瓶，回" + _0xtn + "補貨：買了 " + _0xpl.buy + " 瓶（-" + _0xcost.toLocaleString() + " 金），3 秒後回 " + _0xzone.name + " 繼續掛機");
+      _0x954f70.fire("bought", {});
+      _0x2060cc();
+      const _0xtownId = _0x497ad9;
+      clearTimeout(window.__kolaRestockT);
+      window.__kolaRestockT = setTimeout(() => {
+        try {
+          if (_0x29e19e !== _0xc || _0x39ac12 || _0x24c05e !== "lobby" || _0x497ad9 !== _0xtownId || !(_0xc.hp > 0)) return;
+          _0xa03d01.setZone(_0xback);
+          if (_0x497ad9 === _0xback && _0x24c05e === "zone") _0xa03d01.attack();
+        } catch (_0xe) {}
+      }, 3000);
+      return true;
+    }
     function _0x441e59(_0x72611d) {
       if (_0x72611d.hp <= 0 && _0x106d82.on && _0x106d82.list.some(_0x5b34eb => _0x5b34eb.name !== _0x72611d.name && !_0x5b34eb.dead)) {
         if (!_0x72611d.coDead) {
@@ -20704,6 +20770,9 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
             _0x239930();
             _0x27779d();
           }
+          if (__kolaRestock(_0x29e19e)) {
+            _0x27779d();
+          }
           if (__kolaRestTick(_0x29e19e)) {
             if (!_0x39ac12) {
               _0xbe0b42(_0x29e19e._rest ? "😪 魔力不足，停下來休息（不主動開怪）" : "💪 魔力恢復了，繼續打怪");
@@ -20968,6 +21037,12 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         if (_0x24c05e === "combat" && _0x2b705e.hp > 0 && !_0x113bbf.died) {
           const _0x1ca62a = (_0x37deb9 - _0x118fd0) / _0x118fd0;
           __kOffScale = 1 + _0x1ca62a;
+          // 取樣期間的回城補貨照比例放大（金幣差額本來就會一起放大）
+          if (_0x113bbf.restock) {
+            for (const _0xkk of ["trips", "n", "gold"]) {
+              _0x113bbf.restock[_0xkk] = Math.round(_0x113bbf.restock[_0xkk] * (1 + _0x1ca62a));
+            }
+          }
           const _0x574a36 = _0x57b956();
           const _0x548c1b = Math.round((_0x2b705e.gold - _0x5b193b - (_0x113bbf.sold || 0)) * _0x1ca62a);
           const _0x339a97 = _0x113bbf.sold || 0;
@@ -20990,6 +21065,29 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
             const _0x3ceaad = Math.round(((_0x574a36[_0x2ca863] || 0) - (_0x4262f5[_0x2ca863] || 0)) * _0x1ca62a);
             if (_0x3ceaad >= 0) {
               continue;
+            }
+            // 有開自動補貨：推算期間藥水用到門檻以下就照規則補（扣金幣），不會推算到 0 瓶
+            if (_0x2ca863 === __kPotName((_0x2b705e.auto || {}).potType) + "|0" && +(_0x2b705e.auto || {}).restockAt > 0) {
+              const _0xkHave = __kPotCnt(_0x2b705e, _0x2ca863.slice(0, -2));
+              const _0xkLeft = _0xkHave + _0x3ceaad;
+              const _0xkPl = __kRestockPlan(_0x2b705e, _0xkLeft);
+              if (_0xkPl && _0xkLeft <= _0xkPl.at && _0xkPl.buy > 0) {
+                _0x2b705e.gold -= _0xkPl.buy * _0xkPl.price;
+                _0xb6040(_0xkPl.name, _0xkPl.buy);
+                const _0xkR = _0x113bbf.restock = _0x113bbf.restock || { trips: 0, n: 0, gold: 0 };
+                _0xkR.trips += Math.max(1, Math.round(_0xkPl.buy / Math.max(1, _0xkPl.to - _0xkPl.at)));
+                _0xkR.n += _0xkPl.buy;
+                _0xkR.gold += _0xkPl.buy * _0xkPl.price;
+                const _0xkUse = Math.min(_0xkHave + _0xkPl.buy, -_0x3ceaad);
+                const _0xkIt = _0x2b705e.inv.find(_0xq => _0xq.n === _0xkPl.name && !_0xq.en && !_0xq.lock && !_0xq.dia);
+                if (_0xkIt) {
+                  _0xkIt.cnt = Math.max(0, (_0xkIt.cnt || 0) - _0xkUse);
+                  if (!_0xkIt.cnt) {
+                    _0x2b705e.inv.splice(_0x2b705e.inv.indexOf(_0xkIt), 1);
+                  }
+                }
+                continue;
+              }
             }
             const [_0x1de7e5, _0x1f4369] = _0x2ca863.split("|");
             if (_0x1de7e5.startsWith("★")) {
@@ -21161,9 +21259,13 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       const _0x4b4f73 = Math.round(_0x5940f8 / 10);
       const _0x6f2d9b = Object.entries(_0x5b42a0.used).map(([_0x272c2b, _0x2fbd98]) => _0x272c2b + " ×" + _0x2fbd98).join("、") || "無";
       _0xbe0b42((_0x117347 ? "🌙 離線掛機" : "⚡ 快速狩獵") + " " + _0x4e96bb.name + " " + (_0x4b4f73 >= 3600 ? Math.floor(_0x4b4f73 / 3600) + " 小時 " + Math.floor(_0x4b4f73 % 3600 / 60) + " 分" : _0x4b4f73 >= 60 ? Math.floor(_0x4b4f73 / 60) + " 分 " + _0x4b4f73 % 60 + " 秒" : _0x4b4f73 + " 秒") + "：擊殺 " + _0x5b42a0.kills + " 隻、經驗 +" + _0x5b42a0.exp + "、消耗 " + _0x6f2d9b);
+      if (_0x5b42a0.restock && _0x5b42a0.restock.n) {
+        _0xbe0b42("🧪 掛機期間自動回城補貨 " + _0x5b42a0.restock.trips + " 次，共買 " + _0x5b42a0.restock.n.toLocaleString() + " 瓶藥水（-" + _0x5b42a0.restock.gold.toLocaleString() + " 金）");
+      }
       _0x954f70.fire("afkReport", {
         charName: _0x117347 ? _0x2b705e.name + "（" + _0x4e96bb.name + "）" : _0x2b705e.name + "（⚡快速狩獵・" + _0x4e96bb.name + "）",
         durSec: _0x4b4f73,
+        restock: _0x5b42a0.restock || null,
         endReason: _0x5b42a0.died ? "death" : _0x117347 && _0x117347.capped ? "timeout" : "",
         kills: _0x5b42a0.kills,
         exp: _0x5b42a0.exp,
