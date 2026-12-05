@@ -20911,6 +20911,10 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       const __kOffZone = _0x497ad9;
       const __kOffZoneObj = _0x4e96bb;
       let __kOffDeaths = [];
+      let __kOffRevCnt = 0; // 收益報告用：中途倒下又自動回去的次數
+      let __kOffScale = 1; // 收益報告用：超過 30 分鐘的部分按前 30 分鐘推算，死亡次數也一起放大
+      const __kOffExpPct = () => _0x2b705e.level >= _0xebb19 ? 100 : Math.max(0, Math.min(100, +(_0x2b705e.exp / _0xfe760b(_0x2b705e.level) * 100).toFixed(2)) || 0);
+      const __kOffExpFrom = __kOffExpPct();
       const __kOffRevive = () => {
         if (_0x24c05e === "combat" || !_0x113bbf || !_0x113bbf.died || _0x4fecf8 || _0x106d82.guest || !__kOffZoneObj || __kOffZoneObj.safe || __kOffZone === "oblivion_island" || !(_0x2b705e.hp > 0) || _0x29e19e !== _0x2b705e) {
           return false;
@@ -20923,6 +20927,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         }
         _0x5940f8 += 30;
         _0xe98026 += 3000;
+        __kOffRevCnt++;
         _0x113bbf.died = false;
         _0x497ad9 = __kOffZone;
         _0x412d79 = [];
@@ -20962,6 +20967,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         }
         if (_0x24c05e === "combat" && _0x2b705e.hp > 0 && !_0x113bbf.died) {
           const _0x1ca62a = (_0x37deb9 - _0x118fd0) / _0x118fd0;
+          __kOffScale = 1 + _0x1ca62a;
           const _0x574a36 = _0x57b956();
           const _0x548c1b = Math.round((_0x2b705e.gold - _0x5b193b - (_0x113bbf.sold || 0)) * _0x1ca62a);
           const _0x339a97 = _0x113bbf.sold || 0;
@@ -21164,6 +21170,23 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         gold: _0x2b705e.gold - _0x2b3801,
         lvFrom: _0x398ddd,
         lvTo: _0x2b705e.level,
+        mode: _0x117347 ? "afk" : "quick",
+        zone: _0x4e96bb.name,
+        name: _0x2b705e.name,
+        deaths: Math.round(__kOffRevCnt * __kOffScale) + (_0x5b42a0.died ? 1 : 0),
+        expPctFrom: __kOffExpFrom,
+        expPctTo: __kOffExpPct(),
+        used: Object.entries(_0x5b42a0.used).map(([_0x1f06d2, _0x587bf3]) => {
+          const _0x217a3d = _0x386b20({
+            n: _0x1f06d2,
+            cnt: _0x587bf3
+          });
+          return {
+            icon: _0x217a3d.icon,
+            nameHtml: _0x217a3d.nameHtml,
+            cnt: _0x587bf3
+          };
+        }),
         drops: Object.entries(_0x5b42a0.drops).map(([_0x1f06d2, _0x587bf3]) => {
           const _0x217a3d = _0x386b20({
             n: _0x1f06d2,
