@@ -12624,7 +12624,7 @@
         mage: 4,
         elf: 8
       },
-      desc: "持續 7200 秒\n你更容易被怪物發現。\n📐 狩獵場出怪間隔由 4 秒縮短為 2 秒(擁擠地圖的出怪延遲也減 2 秒),等於打怪節奏快一倍。只影響狩獵場。",
+      desc: "持續 7200 秒\n你更容易被怪物發現。\n📐 狩獵場出怪間隔少 1 秒(預設 3 秒 → 2 秒),打怪節奏更快。只影響狩獵場。",
       icon: "assets/icons/skills/日光術.png",
       ex: false,
       dur: 7200,
@@ -12809,7 +12809,7 @@
     }, {
       id: "sk_傳送術",
       n: "傳送術",
-      type: "manual",
+      type: "passive",
       tier: 1,
       mp: 5,
       req: {
@@ -12817,7 +12817,7 @@
         mage: 4,
         elf: 8
       },
-      desc: "瞬間移動到其他地圖",
+      desc: "瞬間移動到其他地方。\n📐 被動。學會後,打怪時「8 秒沒打到怪自動瞬移」縮短為 4 秒,每次瞬移扣 5 MP;MP 不足或被魔法封印時照舊 8 秒免費瞬移。",
       icon: "assets/icons/skills/傳送術.png",
       ex: false,
       price: 100
@@ -12952,9 +12952,9 @@
         mage: 8,
         elf: 16
       },
-      desc: "中毒:每 3 秒扣 1D8(1~8) 固定傷害(命中時擲一次、之後每跳同值),持續 15 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n你使目標中毒了。\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "中毒:每 3 秒扣 1D8(1~8) 固定傷害(命中時擲一次、之後每跳同值),持續 15 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n你使目標中毒了。\n📐 只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/毒咒.png",
-      unimpl: true,
+      pveOnly: true,
       ex: false,
       dur: 15,
       price: 400
@@ -12982,9 +12982,8 @@
         mage: 8,
         elf: 16
       },
-      desc: "📐 未實裝:目前沒有任何效果。",
+      desc: "📐 被動。帳號共用倉庫在這個角色身上可放 80 格(原本 50 格);換成沒學的角色時,超過 50 格的部分仍可取回,但不能再存。",
       icon: "assets/icons/skills/負重強化.png",
-      unimpl: true,
       ex: false,
       price: 400
     }, {
@@ -13066,9 +13065,8 @@
         mage: 8,
         elf: 16
       },
-      desc: "持續 180 秒\n📐 未實裝:目前沒有任何效果,設定頁不會出現、不會施放。",
+      desc: "持續 180 秒\n📐 決鬥/PK 開場時,如果你身上有無所遁形術,對手的隱身斗篷會立刻被看穿(直接現身)。打怪時沒有效果。",
       icon: "assets/icons/skills/無所遁形術.png",
-      unimpl: true,
       ex: false,
       dur: 180,
       price: 400
@@ -13082,9 +13080,8 @@
         mage: 8,
         elf: 16
       },
-      desc: "你感覺毒素消退了。\n📐 未實裝:目前不會解毒也不會回血。2026-09-16 維護後起,設定頁無法選為治癒魔法。",
+      desc: "你感覺毒素消退了。\n📐 自動施放:學會後,自己中毒時自動施放解除中毒(比安特的樹枝優先;被魔法封印時不能放)。不會回血,也不能選為治癒魔法。",
       icon: "assets/icons/skills/解毒術.png",
-      unimpl: true,
       ex: false,
       price: 400
     }, {
@@ -13283,15 +13280,16 @@
     }, {
       id: "sk_能量感測",
       n: "能量感測",
-      type: "manual",
+      type: "buff",
       tier: 3,
       mp: 8,
       req: {
         mage: 12,
         elf: 24
       },
-      desc: "偵測周遭環境",
+      desc: "偵測周遭環境。\n📐 持續 600 秒:看穿怪物的屬性弱點,攻擊魔法打到被剋制屬性的怪物時,屬性加成由 +6 提高到 +12。",
       icon: "assets/icons/skills/能量感測.png",
+      dur: 600,
       ex: false,
       price: 1200
     }, {
@@ -13443,9 +13441,9 @@
         mage: 12,
         elf: 24
       },
-      desc: "失明:怪物命中 −4,持續 10 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "失明:怪物命中 −4(命中你的機率約 −20%),持續 10 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/闇盲咒術.png",
-      unimpl: true,
+      pveOnly: true,
       ex: false,
       dur: 10,
       price: 1200
@@ -13661,9 +13659,9 @@
         mage: 16,
         elf: 32
       },
-      desc: "緩速:怪物攻擊間隔 +1 秒,持續 30 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "緩速:怪物攻擊間隔 +1 秒,持續 30 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/緩速術.png",
-      unimpl: true,
+      pveOnly: true,
       ex: false,
       dur: 30,
       price: 3000
@@ -13677,9 +13675,9 @@
         mage: 16,
         elf: 32
       },
-      desc: "壞物:怪物傷害 −2,持續 25 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "壞物:怪物物理攻擊傷害 −2,持續 25 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/壞物術.png",
-      unimpl: true,
+      pveOnly: true,
       ex: false,
       dur: 25,
       price: 3000
@@ -13722,9 +13720,9 @@
         mage: 20,
         elf: 40
       },
-      desc: "石化:怪物完全不能行動 6 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "石化:怪物完全不能行動 6 秒(被打也不會醒);命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/木乃伊的詛咒.png",
-      unimpl: true,
+      pveOnly: true,
       ex: false,
       price: 6000
     }, {
@@ -13860,9 +13858,9 @@
         mage: 20,
         elf: 40
       },
-      desc: "失明:怪物命中 −5,持續 20 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "失明:怪物命中 −5(命中你的機率約 −25%),持續 20 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/黑闇之影.png",
-      unimpl: true,
+      pveOnly: true,
       ex: false,
       dur: 20,
       price: 6000
@@ -13891,9 +13889,8 @@
         mage: 20,
         elf: 40
       },
-      desc: "神聖光芒驅散了詛咒。\n📐 未實裝:目前沒有任何效果。2026-09-16 維護後起,設定頁無法選為治癒魔法。",
+      desc: "神聖光芒驅散了詛咒。\n📐 自動施放:學會後,自己被麻痺/昏迷/石化或緩速時自動施放解除(被魔法封印時不能放)。不會回血,也不能選為治癒魔法。",
       icon: "assets/icons/skills/聖潔之光.png",
-      unimpl: true,
       ex: false,
       price: 6000
     }, {
@@ -14005,9 +14002,9 @@
         mage: 24,
         elf: 48
       },
-      desc: "弱化:怪物命中 −2、傷害 −4,持續 30 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "弱化:怪物命中 −2(約 −10%)、物理攻擊傷害 −4,持續 30 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/弱化術.png",
-      unimpl: true,
+      pveOnly: true,
       ex: false,
       dur: 30,
       price: 10000
@@ -14070,9 +14067,8 @@
         mage: 24,
         elf: 48
       },
-      desc: "你全身上下感到涼意。\n📐 未實裝:目前不會解除任何狀態。2026-09-16 維護後起,設定頁無法選為治癒魔法。",
+      desc: "你全身上下感到涼意。\n📐 自動施放:學會後,自己同時有 2 種以上異常(中毒、麻痺/昏迷、緩速)時自動施放,一次全部解除;只有 1 種時會優先用較便宜的解毒術/聖潔之光。被魔法封印時不能放。",
       icon: "assets/icons/skills/魔法相消術.png",
-      unimpl: true,
       ex: false,
       price: 10000
     }, {
@@ -14253,9 +14249,8 @@
       req: {
         mage: 32
       },
-      desc: "📐 未實裝:目前沒有任何效果。",
+      desc: "📐 被動。打怪倒下時,若 MP ≥ 50,自動消耗 50 MP 原地復活(HP 回到 50%),不損失經驗、不回村;冷卻 10 分鐘。被魔法封印時、隊伍合打倒下時不會觸發。",
       icon: "assets/icons/skills/返生術.png",
-      unimpl: true,
       ex: false,
       price: 35000
     }, {
@@ -14282,9 +14277,8 @@
       req: {
         mage: 32
       },
-      desc: "持續 64 秒消耗 HP 20\n📐 未實裝:目前沒有任何效果,設定頁不會出現、不會施放。",
+      desc: "持續 64 秒消耗 HP 20\n📐 「魔力休息」中隱身:怪物看不到你,不會主動攻擊你(你也不會還手)。勾選自動施放後,只會在進入魔力休息時才施放,平常打怪不浪費 MP。",
       icon: "assets/icons/skills/隱身術.png",
-      unimpl: true,
       ex: false,
       dur: 64,
       hpCost: 20,
@@ -17741,7 +17735,7 @@
             n: _0x4aea49.n,
             hp: _0x4aea49.hp,
             maxHp: _0x4aea49.maxHp,
-            poisoned: (_0x4aea49.poison || 0) > _0x99b6df()
+            poisoned: (_0x4aea49.poison || 0) > _0x99b6df() || (_0x4aea49.cpoison || 0) > _0x99b6df()
           } : null)
         };
       } catch (_0x56daa1) {}
@@ -17937,6 +17931,22 @@
     }
     const _0x52136d = _0x4c9c12 => (_0x1e5548 => ["at", "an", "bl"].filter(_0x45ec95 => _0x1e5548[_0x45ec95]).map(_0x3c2f28 => _0x1e5548[_0x3c2f28] + " ").join(""))(_0x4c9c12) + (_0x4c9c12.en ? "+" + _0x4c9c12.en + " " : "") + _0x4c9c12.n;
     const _0x2cd23c = _0x58ba91 => _0x954f70.fire("err", _0x58ba91);
+    const __kEleBeats = {
+      火: "地",
+      地: "風",
+      風: "水",
+      水: "火"
+    };
+    function __kSkillEle(_0xsk) {
+      if (!_0xsk) {
+        return "";
+      }
+      if (_0xsk.__ele === undefined) {
+        const _0xm = /屬性[:：]([火水風地])\(對被剋制/.exec(_0xsk.desc || "");
+        _0xsk.__ele = _0xm ? _0xm[1] : "";
+      }
+      return _0xsk.__ele;
+    }
     function _0x4b7e3e(_0x4d2c4d, _0x230456, _0x309122) {
       let _0x5627a7 = 0;
       for (let _0x11613d = 0; _0x11613d < _0x230456.dice[0]; _0x11613d++) {
@@ -17953,6 +17963,13 @@
       _0x58f83a *= _0x2cb18d("plMagMul", 1);
       if (_0x230456.n === "流星雨") {
         _0x58f83a *= 1 + (_0x2917c8(_0x4d2c4d).meteorPct || 0) / 100;
+      }
+      {
+        // 屬性魔法打到被剋制的怪：固定 +6（能量感測中 +12）；火剋地、地剋風、風剋水、水剋火
+        const _0xke = __kSkillEle(_0x230456);
+        if (_0xke && _0x309122 && _0x309122.el && __kEleBeats[_0xke] === _0x309122.el) {
+          _0x58f83a += _0x4d2c4d.buffs && (_0x4d2c4d.buffs.sk_能量感測 || 0) > _0x99b6df() ? 12 : 6;
+        }
       }
       const _0x1b698b = Math.random() * 100 < _0x4d2c4d.magicCrit;
       return {
@@ -18010,6 +18027,7 @@
       if (_0x16dd79.hot) {
         _0x12a5a9.hot = {
           n: _0x16dd79.hot - 1,
+          at: _0x99b6df() + 3000,
           h: _0x17290d
         };
       }
@@ -18430,6 +18448,13 @@
     }
     const _0x22d3c3 = {
       破壞盔甲: [8, _0x4872dd => _0x4872dd.armorBreak = _0x99b6df() + 8000],
+      毒咒: [15, _0xkm => (_0xkm.cpoison = _0x99b6df() + 15000, _0xkm.cpDmg = _0x48984f(8), _0xkm.cpNext = _0x99b6df() + 3000)],
+      闇盲咒術: [10, _0xkm => (_0xkm.blind = _0x99b6df() + 10000, _0xkm.blindV = 4)],
+      黑闇之影: [20, _0xkm => (_0xkm.blind = _0x99b6df() + 20000, _0xkm.blindV = 5)],
+      壞物術: [25, _0xkm => _0xkm.curse = _0x99b6df() + 25000],
+      緩速術: [30, _0xkm => _0xkm.slow = _0x99b6df() + 30000],
+      弱化術: [30, _0xkm => _0xkm.weak = _0x99b6df() + 30000],
+      木乃伊的詛咒: [6, _0xkm => _0xkm.stun = Math.max(_0xkm.stun || 0, _0x99b6df() + 6000)],
       疾病術: [30, _0x62c86e => _0x62c86e.sick = _0x99b6df() + 30000],
       魔法封印: [16, _0x32cc8b => _0x32cc8b.seal = _0x99b6df() + 16000],
       沉睡之霧: [8, _0x569681 => _0x569681.sleep = _0x99b6df() + 8000],
@@ -18437,10 +18462,27 @@
     };
     const _0x5c653 = {
       破壞盔甲: "armorBreak",
+      毒咒: "cpoison",
+      闇盲咒術: "blind",
+      黑闇之影: "blind",
+      壞物術: "curse",
+      緩速術: "slow",
+      弱化術: "weak",
+      木乃伊的詛咒: "stun",
       疾病術: "sick",
       魔法封印: "seal",
       沉睡之霧: "sleep"
     };
+    // 法師/妖精減益：怪物命中扣減（每 1 點命中約 5%）與物理傷害扣減；世界王本來就免疫
+    function __kMonHitPen(_0xm) {
+      const _0xn = _0x99b6df();
+      return (((_0xm.blind || 0) > _0xn ? _0xm.blindV || 4 : 0) + ((_0xm.weak || 0) > _0xn ? 2 : 0)) * 0.05;
+    }
+    function __kMonDmgPen(_0xm, _0xd) {
+      const _0xn = _0x99b6df();
+      const _0xp = ((_0xm.curse || 0) > _0xn ? 2 : 0) + ((_0xm.weak || 0) > _0xn ? 4 : 0);
+      return _0xp && _0xd > 0 ? Math.max(1, _0xd - _0xp) : _0xd;
+    }
     const _0x23a23f = (_0x46ffb6, _0x49d518) => _0x5c653[_0x46ffb6.n] && (_0x49d518[_0x5c653[_0x46ffb6.n]] || 0) > _0x99b6df();
     const _0x4a9392 = (_0x3c1e6a, _0x29a135) => Math.floor(_0x2665cc(_0x29a135) * (1 + (_0x3c1e6a.potBoost || 0) / 100));
     const _0x48a747 = (_0x261208, _0x43bcfa) => _0x43bcfa.n === "魂體轉換" ? Math.max(100, 1200 - (_0x261208.soulLv || 0) * 100) : 1000;
@@ -18524,6 +18566,20 @@
       }
     }
     window.__mockNoticeHistory = _0x59fda1;
+    // 傳送術（被動）：地圖上「沒打到怪自動瞬移」用；學會且 MP 夠就縮短等待並扣 5 MP
+    window.__kolaTpOk = () => {
+      const _0xc = _0x29e19e;
+      const _0xsk = _0x18f24e.sk_傳送術;
+      return !!_0xc && !!_0xsk && !!_0xc.skills && _0xc.skills.includes("sk_傳送術") && !((_0xc.sealUntil || 0) > _0x99b6df()) && _0xc.mp >= _0x929b98(_0xc, _0xsk);
+    };
+    window.__kolaTpCast = () => {
+      if (!window.__kolaTpOk()) {
+        return false;
+      }
+      _0x29e19e.mp -= _0x929b98(_0x29e19e, _0x18f24e.sk_傳送術);
+      _0x5bfd98("傳送術");
+      return true;
+    };
     window.__mockShowBroadcast = _0x4585d6;
     const _0x4d4399 = ["pledgeName", "name", "cls", "level", "str", "dex", "con", "int", "wis", "cha", "maxHp", "maxMp", "ac", "mr", "er", "dr", "wpnRanged", "meleeDmg", "meleeHit", "meleeCrit", "rangedDmg", "rangedHit", "rangedCrit", "extraDmg", "extraHit", "magicDmg", "extraMp", "magicHit", "magicCrit", "panaceaUsed", "panaceaCap", "power", "elfEle"];
     function _0x25326a(_0x17bfca) {
@@ -19560,6 +19616,64 @@
         return _0x1b5bb1;
       }
     }
+    // 解毒術／聖潔之光／魔法相消術：學會就自動解除自己身上的異常（每秒檢查一次）
+    function __kolaCleanse() {
+      const _0xc = _0x29e19e;
+      if (!_0xc || _0xc.hp <= 0 || !_0xc.skills) {
+        return;
+      }
+      const _0xn = _0x99b6df();
+      if ((_0xc.sealUntil || 0) > _0xn) {
+        return;
+      }
+      const _0xpo = (_0xc.poisonUntil || 0) > _0xn;
+      const _0xst = (_0xc.stunUntil || 0) > _0xn;
+      const _0xsl = (_0xc.slowUntil || 0) > _0xn;
+      const _0xcnt = (_0xpo ? 1 : 0) + (_0xst ? 1 : 0) + (_0xsl ? 1 : 0);
+      if (!_0xcnt) {
+        return;
+      }
+      const _0xhas = _0xid => _0xc.skills.includes(_0xid) && _0x18f24e[_0xid];
+      const _0xtry = [];
+      if (_0xcnt >= 2) {
+        _0xtry.push("sk_魔法相消術");
+      }
+      if (_0xpo) {
+        _0xtry.push("sk_解毒術");
+      }
+      if (_0xst || _0xsl) {
+        _0xtry.push("sk_聖潔之光");
+      }
+      _0xtry.push("sk_魔法相消術");
+      for (const _0xid of _0xtry) {
+        const _0xsk = _0xhas(_0xid);
+        if (!_0xsk || !_0x274712(_0xc, _0xsk)) {
+          continue;
+        }
+        const _0xgone = [];
+        const _0xall = _0xid === "sk_魔法相消術";
+        if (_0xpo && (_0xall || _0xid === "sk_解毒術")) {
+          _0xc.poisonUntil = 0;
+          _0xgone.push("中毒");
+        }
+        if (_0xst && (_0xall || _0xid === "sk_聖潔之光")) {
+          _0xgone.push(_0xc.stunKind || "昏迷");
+          _0xc.stunUntil = 0;
+        }
+        if (_0xsl && (_0xall || _0xid === "sk_聖潔之光")) {
+          _0xc.slowUntil = 0;
+          _0xgone.push("緩速");
+        }
+        if (!_0xgone.length) {
+          continue;
+        }
+        _0x3a5c90(_0xc);
+        _0x5bfd98(_0xsk.n);
+        _0xbe0b42("施放 " + _0xsk.n + "，解除了" + _0xgone.join("、"));
+        _0x27779d();
+        return;
+      }
+    }
     function _0xedf3ed() {
       const _0x20ce55 = _0x29e19e;
       if (!_0x20ce55 || _0x20ce55.hp <= 0 || (_0x20ce55.poisonUntil || 0) <= _0x99b6df()) {
@@ -19735,7 +19849,7 @@
       }(_0x7e799, _0x337ecd, _0x509969, _0x537691)) {
         return;
       }
-      const _0x5a8806 = _0x337ecd.wb ? Math.max(0.5, Math.min(0.95, _0x1ab527() / 100 + Math.min(0, _0x7e799.ac) * 0.002 - ((_0x337ecd.sick || 0) > _0x99b6df() ? 0.1 : 0))) : Math.max(0.1, Math.min(0.95, 0.7 + (/^pride_f/.test(_0x497ad9) ? _0x2cb18d("prideHitBase", 90) / 100 - 0.7 : 0) + (_0x337ecd.lv - _0x7e799.level) * (_0x337ecd.lv < _0x7e799.level ? _0x27e951() / 100 : 0.02) + _0x7e799.ac * 0.004 - ((_0x337ecd.sick || 0) > _0x99b6df() ? 0.2 : 0) + (/^pride_f/.test(_0x497ad9) ? _0x2cb18d("prideHitB", 0) / 100 : 0)));
+      const _0x5a8806 = _0x337ecd.wb ? Math.max(0.5, Math.min(0.95, _0x1ab527() / 100 + Math.min(0, _0x7e799.ac) * 0.002 - ((_0x337ecd.sick || 0) > _0x99b6df() ? 0.1 : 0))) : Math.max(0.1, Math.min(0.95, 0.7 + (/^pride_f/.test(_0x497ad9) ? _0x2cb18d("prideHitBase", 90) / 100 - 0.7 : 0) + (_0x337ecd.lv - _0x7e799.level) * (_0x337ecd.lv < _0x7e799.level ? _0x27e951() / 100 : 0.02) + _0x7e799.ac * 0.004 - ((_0x337ecd.sick || 0) > _0x99b6df() ? 0.2 : 0) - __kMonHitPen(_0x337ecd) + (/^pride_f/.test(_0x497ad9) ? _0x2cb18d("prideHitB", 0) / 100 : 0)));
       if (Math.random() > _0x5a8806) {
         return _0x537691.push({
           k: "phit",
@@ -19788,7 +19902,7 @@
       const _0x41bf7e = _0x24b6f5() ? Math.max(1, Math.floor(_0x5894bd(_0x337ecd.lv) * _0x5741b3(_0x337ecd.n) * (_0x337ecd.wb ? _0x3e1f09() * _0x4e1ad4(_0x337ecd.wb) : 1) * _0xc86348() * (_0x7e799.ac < 0 ? 1 - -_0x7e799.ac / (50 - _0x7e799.ac) : 1) * _0x131056(_0x7e799) * (1 + _0x47d1ba(_0x7e799) * _0x3dce09() / 100) * _0x22e406(_0x7e799) * _0x4b8978(_0x7e799)) - _0x5b2da8(_0x7e799) - (_0x7e799.pveDr || 0)) : Math.max(1, Math.floor((_0x337ecd.lv * 0.7 + 2 + Math.random() * 3) * _0x5741b3(_0x337ecd.n) * (1 - _0xbdc523) * _0x22e406(_0x7e799)) - _0x5b2da8(_0x7e799) - (_0x7e799.pveDr || 0));
       const _0x478447 = _0x13f9d9(_0x337ecd) && !_0x47f71f(_0x7e799, _0x337ecd);
       const _0x2a45b8 = _0x478447 ? Math.round(_0x41bf7e * _0x104103()) : _0x41bf7e;
-      const _0x477445 = _0x4c5dde(_0x337ecd, _0x512f6d(_0x7e799) ? Math.max(1, Math.round(_0x2a45b8 * 0.95)) : _0x2a45b8);
+      const _0x477445 = __kMonDmgPen(_0x337ecd, _0x4c5dde(_0x337ecd, _0x512f6d(_0x7e799) ? Math.max(1, Math.round(_0x2a45b8 * 0.95)) : _0x2a45b8));
       _0x7e799.hp -= _0x477445;
       _0x537691.push({
         k: "phit",
@@ -19985,7 +20099,7 @@
                 reason: "pet",
                 skill: _0x5a7261.n
               });
-            } else if ((_0x5dd508 !== _0x3b5a44 || !((_0x3bc1d2.buffs[_0x257689] || 0) > _0x99b6df()) && (!_0x3bc1d2.auto.buffs[_0x257689] || !_0x22c434(_0x3bc1d2, _0x257689))) && (_0x5dd508 !== "sk_暗隱術" || !((_0x3bc1d2.cdHide || 0) > _0x99b6df())) && (_0x5dd508 !== "sk_魔法屏障" || !((_0x3bc1d2.cdShield || 0) > _0x99b6df())) && _0x274712(_0x3bc1d2, _0x5a7261)) {
+            } else if ((_0x5dd508 !== _0x3b5a44 || !((_0x3bc1d2.buffs[_0x257689] || 0) > _0x99b6df()) && (!_0x3bc1d2.auto.buffs[_0x257689] || !_0x22c434(_0x3bc1d2, _0x257689))) && (_0x5dd508 !== "sk_暗隱術" || !((_0x3bc1d2.cdHide || 0) > _0x99b6df())) && (_0x5dd508 !== "sk_魔法屏障" || !((_0x3bc1d2.cdShield || 0) > _0x99b6df())) && (_0x5dd508 !== "sk_隱身術" || !!_0x3bc1d2._rest) && _0x274712(_0x3bc1d2, _0x5a7261)) {
               _0x4af786(_0x3bc1d2, _0x5a7261);
               _0x3a5c90(_0x3bc1d2);
               return true;
@@ -20077,6 +20191,28 @@
           });
         }
       });
+      _0x412d79.forEach((_0xkm, _0xki) => {
+        // 毒咒：每 3 秒扣一次固定傷害
+        if (_0xkm && !(_0xkm.hp <= 0) && (_0xkm.cpoison || 0) > 0) {
+          const _0xkn = _0x99b6df();
+          if (_0xkn > _0xkm.cpoison + 999) {
+            _0xkm.cpoison = 0;
+            return;
+          }
+          if (_0xkn >= (_0xkm.cpNext || 0)) {
+            _0xkm.cpNext = _0xkn + 3000;
+            const _0xkd = Math.max(1, _0xkm.cpDmg || 1);
+            _0xkm.hp = Math.max(0, _0xkm.hp - _0xkd);
+            _0x288c1b.push({
+              k: "hit",
+              idx: _0xki,
+              dmg: _0xkd,
+              src: "proc",
+              icon: _0x52ffca("毒咒")
+            });
+          }
+        }
+      });
       if (_0x288c1b.length) {
         _0x4a2a5e(_0x2910b0);
       }
@@ -20105,7 +20241,8 @@
       (function (_0x2afc87) {
         const _0x544375 = _0x2afc87.hp / _0x2afc87.maxHp * 100;
         const _0x265351 = _0x2afc87.auto;
-        if (_0x2afc87.hot && _0x2afc87.hot.n > 0) {
+        if (_0x2afc87.hot && _0x2afc87.hot.n > 0 && !((_0x2afc87.hot.at || 0) > _0x99b6df() + 50)) {
+          _0x2afc87.hot.at = _0x99b6df() + 3000;
           _0x2afc87.hot.n--;
           _0x2afc87.hp = Math.min(_0x2afc87.maxHp, _0x2afc87.hp + _0x2afc87.hot.h);
         }
@@ -20230,6 +20367,17 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         }
       } else {
         _0x72611d.coDead = false;
+        if (_0x72611d.hp <= 0 && _0x24c05e === "combat" && _0x72611d.skills && _0x72611d.skills.includes("sk_返生術") && !((_0x72611d.sealUntil || 0) > _0x99b6df()) && !((_0x72611d.cdRebirth || 0) > _0x99b6df()) && _0x72611d.mp >= 50) {
+          // 返生術：原地復活，不掉經驗、不回村（冷卻 10 分鐘）
+          _0x72611d.mp -= 50;
+          _0x72611d.hp = Math.max(1, Math.floor(_0x72611d.maxHp * 0.5));
+          _0x72611d.cdRebirth = _0x99b6df() + 600000;
+          _0x72611d.poisonUntil = 0;
+          _0x72611d.stunUntil = 0;
+          _0x5bfd98("返生術");
+          _0xbe0b42("💫 返生術發動！原地復活（HP " + _0x72611d.hp + "/" + _0x72611d.maxHp + "，消耗 50 MP，10 分鐘後才能再發動）");
+          return;
+        }
         if (_0x72611d.hp <= 0) {
           const _0x26bd5c = _0x72611d.level < _0xebb19 ? Math.min(Math.max(0, Math.floor(_0x72611d.exp)), Math.floor(_0xfe760b(_0x72611d.level) * 0.05)) : 0;
           _0x72611d.exp = Math.max(0, _0x72611d.exp - _0x26bd5c);
@@ -20321,7 +20469,8 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       return _0xhurt > 0 && _0xrank < 2 && _0xhurt + _0xrank < 3;
     };
     // 魔力休息：MP 低於 restMp% 就停手（不主動開新怪），等回到 restMpTo% 再繼續；正在打你的怪照樣還手（判斷跟 _0x50b18a 怪物出手條件一致）
-    const __kolaThreat = (_0xm, _0xi) => !!_0xm && _0xm.hp > 0 && (_0x39ac12 ? _0xm.hp < _0xm.maxHp || _0xi < __kolaMobBase(_0x4167d7(_0x497ad9)) && (__kolaAggro(_0xm) || __kolaAssistOff(_0xm, _0xi, __kolaMobBase(_0x4167d7(_0x497ad9)))) : !window.__kolaFar || !window.__kolaFar[_0xi]);
+    const __kolaInvis = () => !!_0x29e19e && !!_0x29e19e._rest && !!_0x29e19e.buffs && _0x4f489f(_0x29e19e, "隱身術");
+    const __kolaThreat = (_0xm, _0xi) => !__kolaInvis() && !!_0xm && _0xm.hp > 0 && (_0x39ac12 ? _0xm.hp < _0xm.maxHp || _0xi < __kolaMobBase(_0x4167d7(_0x497ad9)) && (__kolaAggro(_0xm) || __kolaAssistOff(_0xm, _0xi, __kolaMobBase(_0x4167d7(_0x497ad9)))) : !window.__kolaFar || !window.__kolaFar[_0xi]);
     const __kolaRestTick = _0xc => {
       const _0xa = _0xc.auto || {};
       const _0xlo = Math.min(100, +_0xa.restMp || 0);
@@ -20345,7 +20494,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       const _0xcaf23c = _0x99b6df();
       _0x412d79.filter(Boolean).forEach(_0x398934 => {
         const _0x395650 = _0x412d79.indexOf(_0x398934);
-        if (!(_0x398934.hp <= 0) && !(_0x5612d4.hp <= 0) && (_0x39ac12 ? _0x398934.hp < _0x398934.maxHp || _0x395650 < __kolaMobBase(_0x4167d7(_0x497ad9)) && (__kolaAggro(_0x398934) || __kolaAssistOff(_0x398934, _0x395650, __kolaMobBase(_0x4167d7(_0x497ad9)))) : !window.__kolaFar || !window.__kolaFar[_0x395650])) {
+        if (!(_0x398934.hp <= 0) && !(_0x5612d4.hp <= 0) && !(_0x5612d4 === _0x29e19e && __kolaInvis()) && (_0x39ac12 ? _0x398934.hp < _0x398934.maxHp || _0x395650 < __kolaMobBase(_0x4167d7(_0x497ad9)) && (__kolaAggro(_0x398934) || __kolaAssistOff(_0x398934, _0x395650, __kolaMobBase(_0x4167d7(_0x497ad9)))) : !window.__kolaFar || !window.__kolaFar[_0x395650])) {
           if (!_0x398934.nextAt) {
             _0x398934.nextAt = _0xcaf23c + 1000;
             if (_0x398934.n === "恐怖的吸血鬼") {
@@ -20368,7 +20517,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
             } else {
               return Math.max(0.5, Math.min(_0x7fc50b.n === "殘暴的骷髏神射手" ? 3 : 2, _0x2ba285));
             }
-          }(_0x398934) * 1000, _0x398934.n === "恐怖的吸血鬼" && _0x3c504a(0, _0x398934, _0x395650, _0x28d4a0) || _0x106d82.host && function (_0x28e3ec, _0x392eb9, _0x482eea, _0x492cef) {
+          }(_0x398934) * 1000 + ((_0x398934.slow || 0) > _0xcaf23c ? 1000 : 0), _0x398934.n === "恐怖的吸血鬼" && _0x3c504a(0, _0x398934, _0x395650, _0x28d4a0) || _0x106d82.host && function (_0x28e3ec, _0x392eb9, _0x482eea, _0x492cef) {
             const _0x562d9b = _0x106d82.list.filter(_0x214e0b => !_0x214e0b.dead);
             if (!_0x562d9b.length) {
               return false;
@@ -20472,6 +20621,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
           if ((_0x11531e += (_0x24c05e === "combat" ? window.__wbSpeedMultiplier || 1 : 1) * 0.1) >= 0.999999999) {
             _0x11531e = 0;
             _0x2128a4();
+            __kolaCleanse();
             _0xedf3ed();
           }
           if (_0x4fecf8 && _0x24c05e === "combat" && _0x2134e9 && (_0x38c472 += 0.1) >= 1.999999999) {
@@ -22052,13 +22202,14 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       return _0x36de4b;
     };
     const _0xe2e8c0 = (_0x48f011, _0x6df84c) => _0x48f011.n === _0x6df84c.n && !_0x5a987a(_0x48f011.n) && (_0x48f011.en || 0) === (_0x6df84c.en || 0) && _0x3cc638(_0x48f011) === _0x3cc638(_0x6df84c);
+    const __kWhCap = _0xc => _0xc && _0xc.skills && _0xc.skills.includes("sk_負重強化") ? 80 : 50;
     const _0x1a0014 = () => {
       _0x954f70.fire("warehouse", function () {
         const _0x2a52aa = _0x1a4217();
         return {
           gold: _0x2a52aa.gold,
           diamond: 0,
-          cap: 50,
+          cap: __kWhCap(_0x29e19e),
           items: _0x2a52aa.items.map((_0x79ff5b, _0xa425fa) => Object.assign(_0x386b20(_0x79ff5b), {
             idx: _0xa425fa,
             n: _0x52136d(_0x79ff5b),
@@ -27090,7 +27241,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       _0x2ab64c(_0x2a9ad9);
       document.getElementById("mock-duel-lobby")?.remove();
       const _0x2afe5 = _0x15404c(_0x2a9ad9);
-      const _0x40972b = _0x2a9ad9.skills.map(_0x2d7c18 => _0x18f24e[_0x2d7c18]).filter(_0x5efb97 => _0x5efb97 && _0x205635(_0x5efb97) && !_0x5efb97.unimpl);
+      const _0x40972b = _0x2a9ad9.skills.map(_0x2d7c18 => _0x18f24e[_0x2d7c18]).filter(_0x5efb97 => _0x5efb97 && _0x205635(_0x5efb97) && !_0x5efb97.unimpl && !_0x5efb97.pveOnly);
       const _0x3e135e = (_0x3d1deb, _0x5598af) => "<option value=\"\">無</option>" + _0x3d1deb.map(_0x1760c2 => "<option value=\"" + _0x1760c2.id + "\" " + (_0x5598af === _0x1760c2.id ? "selected" : "") + ">" + _0x2a087e(_0x1760c2.n) + "（MP" + _0x929b98(_0x2a9ad9, _0x1760c2) + "）</option>").join("");
       const _0x58da49 = _0x40972b.filter(_0x164009 => _0x164009.type === "atk" || _0x164009.type === "debuff");
       const _0x4ba245 = _0x40972b.filter(_0x112e2c => _0x112e2c.type === "heal");
@@ -27342,6 +27493,13 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         } : null;
         _0x2060cc();
       }
+      try {
+        for (const [_0xks, _0xko] of [[_0x4ef24b.A, _0x4ef24b.B], [_0x4ef24b.B, _0x4ef24b.A]]) {
+          if (_0xko && _0xko.cloak && _0xks && _0xks.c && _0xks.c.buffs && _0x4f489f(_0xks.c, "無所遁形術")) {
+            _0x427584(_0xko, "被 " + _0xks.c.name + " 的無所遁形術看穿");
+          }
+        }
+      } catch (_0xke) {}
       _0x4ef24b.timer = setInterval(_0x493c49, 100);
     }
     function _0x225ac5(_0x688e3a, _0x90ddb0) {
@@ -27661,7 +27819,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       for (const _0x2c6c6d of [_0x542d10.atkSkill, _0x542d10.atkSkill2]) {
         const _0x2baccc = _0x2c6c6d && _0x18f24e[_0x2c6c6d];
         if (_0x2baccc && _0x22c434(_0x3d6869, _0x2baccc.id) && !((_0x1d7671.cds[_0x2baccc.id] || 0) > _0x99b6df()) && _0x3d6869.mp / Math.max(1, _0x3d6869.maxMp) > 0.05 && (_0x2baccc.n !== "衝擊之暈" || !((_0x5d1c0a.stun || 0) > _0x99b6df()) && !((_0x5d1c0a.sleep || 0) > _0x99b6df())) && (!_0x5aa079.cloak || _0x2baccc.n === "冰雪暴") && (_0x5aa079.cloak && _0x2baccc.n === "冰雪暴" && _0x2c6c6d === _0x542d10.atkSkill || _0x38f8a2(_0x1d7671, _0x5aa079, _0x2baccc))) {
-          if (_0x2baccc.type === "debuff" && _0x22d3c3[_0x2baccc.n] && !_0x23a23f(_0x2baccc, _0x5d1c0a) && _0x2baccc.n !== "起死回生術" && _0x274712(_0x3d6869, _0x2baccc)) {
+          if (_0x2baccc.type === "debuff" && !_0x2baccc.pveOnly && _0x22d3c3[_0x2baccc.n] && !_0x23a23f(_0x2baccc, _0x5d1c0a) && _0x2baccc.n !== "起死回生術" && _0x274712(_0x3d6869, _0x2baccc)) {
             _0x5542b8();
             _0x1d7671.cds[_0x2baccc.id] = _0x99b6df() + _0x144dd4(_0x3d6869, _0x2baccc);
             const _0x5a1d40 = (_0x2baccc.n === "破壞盔甲" && _0x2cb18d("duelBreakHit", 0) > 0 ? Math.random() * 100 < _0x2cb18d("duelBreakHit", 0) : _0x3cc43b(_0x3d6869, _0x5d1c0a)) && _0x22d3c3[_0x2baccc.n][1](_0x5d1c0a) !== false;
@@ -32072,8 +32230,8 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
           });
           delete _0x2c653e.uid;
           const _0x14133a = _0x50598f.items.find(_0x54c90a => _0xe2e8c0(_0x54c90a, _0x2c653e));
-          if (!_0x14133a && _0x50598f.items.length >= 50) {
-            return _0x2cd23c("倉庫滿了（50 格）");
+          if (!_0x14133a && _0x50598f.items.length >= __kWhCap(_0x289808)) {
+            return _0x2cd23c("倉庫滿了（" + __kWhCap(_0x289808) + " 格）");
           }
           if (_0x14133a) {
             _0x14133a.cnt += _0x538ad9;
