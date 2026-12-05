@@ -12638,7 +12638,7 @@
       req: {
         elf: 10
       },
-      desc: "📐 被動。在妖精森林周邊與眠龍洞穴 1~3 樓,每殺一隻怪,粗糙的米索莉塊 / 精靈玉 / 元素石的掉落機率各由 20% 提高到 30%。",
+      desc: "📐 被動。在妖精森林周邊與眠龍洞穴 1~3 樓,每殺一隻怪,粗糙的米索莉塊 / 精靈玉 / 元素石的掉落機率各提高 1.5 倍(各由 3% 提高到 4.5%,再乘伺服器掉寶倍率;離線掛機也算)。",
       icon: "assets/icons/skills/世界樹的呼喚.png",
       ex: true,
       price: 3000
@@ -13141,9 +13141,9 @@
       req: {
         elf: 20
       },
-      desc: "🚧 未實裝(暫時無法施放)\n📐 【未實裝】釋放元素是用來解放別人的召喚獸,不是放在怪物身上的技能。這個功能目前尚未實裝,所以遊戲內暫時無法施放,設定裡的技能選單也不會列出它。",
+      desc: "即死:讓「元素/召喚系」怪物回歸自然(四系精靈王、魔狼、狂暴魔狼、黑虎、地獄束縛犬),成功即秒殺(正常給經驗與掉落);對其他怪物無效,世界王與 HP 2000 以上的王免疫\n📐 成功率同起死回生術:25% + (INT − 24) × 8%,限 10%~80%;失敗也扣 MP。只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/釋放元素.png",
-      unimpl: true,
+      pveOnly: true,
       ex: true,
       price: 400
     }, {
@@ -13220,9 +13220,9 @@
       req: {
         elf: 30
       },
-      desc: "緩速:怪物攻擊間隔 +1 秒,持續 30 秒;命中率看「異常魔法命中」(見頁首說明),世界王免疫需妖精屬性:地\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "緩速:怪物攻擊間隔 +1 秒,持續 30 秒(效果同緩速術);命中率看「異常魔法命中」(見頁首說明),世界王免疫需妖精屬性:地\n📐 只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/地面障礙.png",
-      unimpl: true,
+      pveOnly: true,
       ex: true,
       dur: 30,
       eleNote: true,
@@ -13500,15 +13500,15 @@
     }, {
       id: "sk_大地屏障",
       n: "大地屏障",
-      type: "buff",
+      type: "debuff",
       tier: 4,
       mp: 50,
       req: {
         elf: 40
       },
-      desc: "持續 8 秒需妖精屬性:地\n📐 未實裝:目前沒有任何效果,設定頁不會出現、不會施放。",
+      desc: "束縛:把怪物封進大地 8 秒,期間完全不能行動(仍可被攻擊);命中率看「異常魔法命中」(見頁首說明),世界王免疫需妖精屬性:地\n📐 只在打怪時有效(決鬥/PK 不能選)。",
       icon: "assets/icons/skills/大地屏障.png",
-      unimpl: true,
+      pveOnly: true,
       ex: true,
       dur: 8,
       eleNote: true,
@@ -13705,10 +13705,11 @@
       req: {
         elf: 40
       },
-      desc: "魔防減半:怪物 MR 減半,只對你的下一發魔法攻擊有效(16 秒內);命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "魔防減半:怪物 MR 減半,只對你的下一發魔法攻擊有效(16 秒內);命中率看「異常魔法命中」(見頁首說明),世界王免疫\n📐 只在打怪時有效(決鬥/PK 不能選)。建議設成「開場技能」,再用攻擊魔法接著打。",
       icon: "assets/icons/skills/魔法消除.png",
-      unimpl: true,
+      pveOnly: true,
       ex: true,
+      dur: 16,
       price: 3000
     }, {
       id: "sk_木乃伊的詛咒",
@@ -13779,10 +13780,11 @@
       req: {
         elf: 50
       },
-      desc: "封印:怪物 8 秒內不能施法;命中率看「異常魔法命中」(見頁首說明),世界王免疫需已選擇任一妖精屬性\n📐 未實裝:2026-10-10 維護後起,設定頁(自動設定/世界王/PK 設定)無法選擇,也不會施放。",
+      desc: "封印:怪物 8 秒內不能施法;命中率看「異常魔法命中」(見頁首說明),世界王免疫需已選擇任一妖精屬性\n📐 只在打怪時有效(決鬥/PK 不能選)。只對會放魔法的怪有意義。",
       icon: "assets/icons/skills/封印禁地.png",
-      unimpl: true,
+      pveOnly: true,
       ex: true,
+      dur: 8,
       eleNote: true,
       price: 6000
     }, {
@@ -17953,7 +17955,13 @@
         _0x5627a7 += _0x48984f(_0x230456.dice[1]);
       }
       let _0x58f83a = _0x5627a7 * (1 + _0x4d2c4d.magicDmg * 3 / 16) * (1 + _0x230456.tier / 3) + _0x4d2c4d.sp;
-      _0x58f83a *= _0x309122.mr <= 100 ? (100 - _0x309122.mr / 2) / 100 : 0.5 - (_0x309122.mr - 100) / 1000;
+      let _0xkmr = _0x309122.mr;
+      if ((_0x309122.mrHalf || 0) > _0x99b6df()) {
+        // 妖精「魔法消除」：這一發魔法以一半魔防計算，用完即消失
+        _0xkmr = Math.floor((_0xkmr || 0) / 2);
+        _0x309122.mrHalf = 0;
+      }
+      _0x58f83a *= _0xkmr <= 100 ? (100 - _0xkmr / 2) / 100 : 0.5 - (_0xkmr - 100) / 1000;
       if (_0x17a7ac()) {
         _0x58f83a *= 0.5;
       }
@@ -18446,6 +18454,8 @@
       const _0x1b16e2 = Math.max(0, Math.min(20, _0x252c51.level - (_0x1a272a.lv - 10) - (_0x1a272a.mr || 0) / Math.max(1, _0x482cdd("duelStunMrDiv", 30))));
       return Math.random() < Math.min(0.95, (_0x2cb18d("duelStunBase", 30) + _0x1b16e2) / 100);
     }
+    // 妖精「釋放元素」可秒殺的元素/召喚系怪物
+    const __kElemental = /^(水精靈王|火精靈王|地精靈王|風精靈王|魔狼|狂暴魔狼|黑虎|地獄束縛犬)$/;
     const _0x22d3c3 = {
       破壞盔甲: [8, _0x4872dd => _0x4872dd.armorBreak = _0x99b6df() + 8000],
       毒咒: [15, _0xkm => (_0xkm.cpoison = _0x99b6df() + 15000, _0xkm.cpDmg = _0x48984f(8), _0xkm.cpNext = _0x99b6df() + 3000)],
@@ -18455,6 +18465,11 @@
       緩速術: [30, _0xkm => _0xkm.slow = _0x99b6df() + 30000],
       弱化術: [30, _0xkm => _0xkm.weak = _0x99b6df() + 30000],
       木乃伊的詛咒: [6, _0xkm => _0xkm.stun = Math.max(_0xkm.stun || 0, _0x99b6df() + 6000)],
+      地面障礙: [30, _0xkm => _0xkm.slow = _0x99b6df() + 30000],
+      封印禁地: [8, _0xkm => _0xkm.seal = Math.max(_0xkm.seal || 0, _0x99b6df() + 8000)],
+      魔法消除: [16, _0xkm => _0xkm.mrHalf = _0x99b6df() + 16000],
+      大地屏障: [8, _0xkm => _0xkm.stun = Math.max(_0xkm.stun || 0, _0x99b6df() + 8000)],
+      釋放元素: [0, _0xkm => !!__kElemental.test(_0xkm.n) && (_0xkm.hp = 0, true)],
       疾病術: [30, _0x62c86e => _0x62c86e.sick = _0x99b6df() + 30000],
       魔法封印: [16, _0x32cc8b => _0x32cc8b.seal = _0x99b6df() + 16000],
       沉睡之霧: [8, _0x569681 => _0x569681.sleep = _0x99b6df() + 8000],
@@ -18469,6 +18484,10 @@
       緩速術: "slow",
       弱化術: "weak",
       木乃伊的詛咒: "stun",
+      地面障礙: "slow",
+      封印禁地: "seal",
+      魔法消除: "mrHalf",
+      大地屏障: "stun",
       疾病術: "sick",
       魔法封印: "seal",
       沉睡之霧: "sleep"
@@ -18485,7 +18504,7 @@
     }
     const _0x23a23f = (_0x46ffb6, _0x49d518) => _0x5c653[_0x46ffb6.n] && (_0x49d518[_0x5c653[_0x46ffb6.n]] || 0) > _0x99b6df();
     const _0x4a9392 = (_0x3c1e6a, _0x29a135) => Math.floor(_0x2665cc(_0x29a135) * (1 + (_0x3c1e6a.potBoost || 0) / 100));
-    const _0x48a747 = (_0x261208, _0x43bcfa) => _0x43bcfa.n === "魂體轉換" ? Math.max(100, 1200 - (_0x261208.soulLv || 0) * 100) : 1000;
+    const _0x48a747 = (_0x261208, _0x43bcfa) => _0x43bcfa.n === "魂體轉換" ? Math.max(100, 1200 - (_0x261208.soulLv || 0) * 100) : _0x43bcfa.cd > 0 ? Math.round(_0x43bcfa.cd * 1000) : 1000;
     const _0x2a087e = _0x57bc91 => String(_0x57bc91 == null ? "" : _0x57bc91).replace(/[&<>"']/g, _0x320e78 => ({
       "&": "&amp;",
       "<": "&lt;",
@@ -18764,6 +18783,8 @@
     const _0x5120ba = _0x4735c8 => /^★|^(神官|武官)/.test(_0x4735c8);
     const _0x2a978b = () => _0x2cb18d("goldRate", 1); // 金幣倍率：打怪金幣 = 怪物血量 × 倍率（預設 1）
     const _0x3ac7e1 = () => _0x2cb18d("dropX", 1);
+    // 妖精被動「世界樹的呼喚」：採集素材掉率 ×1.5
+    const __kWorldTree = _0xkc => _0xkc && _0xkc.cls === "elf" && (_0xkc.skills || []).includes("sk_世界樹的呼喚") ? 1.5 : 1;
     window.__econ = () => ({
       drop: _0x3ac7e1(),
       gold: _0x2a978b(),
@@ -19262,7 +19283,7 @@
       }
       if (/^(妖精森林周邊|眠龍洞穴[123]樓)$/.test((_0x4167d7(_0x497ad9) || {}).name || "")) {
         for (const _0x134f41 of ["元素石", "粗糙的米索莉塊", "精靈玉"]) {
-          if (Math.random() * 100 < _0x3ac7e1() * 3) {
+          if (Math.random() * 100 < _0x3ac7e1() * 3 * __kWorldTree(_0x1097bf)) {
             _0x143d98.push(_0x134f41);
           }
         }
@@ -19398,12 +19419,12 @@
           }
         }
         _0xbe0b42("施放 " + (_0x5a86de[_0x1bcf47.id] || _0x1bcf47.n));
-      } else if (_0x1bcf47 && _0x1bcf47.type === "debuff" && _0x22d3c3[_0x1bcf47.n] && !_0x23a23f(_0x1bcf47, _0x1f7961) && (_0x1bcf47.n !== "起死回生術" || _0x1a7bdb.test(_0x1f7961.n)) && _0x274712(_0xc1ce8f, _0x1bcf47)) {
+      } else if (_0x1bcf47 && _0x1bcf47.type === "debuff" && _0x22d3c3[_0x1bcf47.n] && !_0x23a23f(_0x1bcf47, _0x1f7961) && (_0x1bcf47.n !== "起死回生術" || _0x1a7bdb.test(_0x1f7961.n)) && (_0x1bcf47.n !== "釋放元素" || __kElemental.test(_0x1f7961.n)) && _0x274712(_0xc1ce8f, _0x1bcf47)) {
         _0xc1ce8f.cdAtkUntil = _0x99b6df() + _0xc1ce8f.aspd * 2000;
         (function (_0x2c6131, _0x4cbcd2, _0x27eb13, _0x258e53) {
           for (const [_0xf69441, _0x2e2126] of _0x27eb13) {
             const _0x2d3c1b = _0xf69441.hp;
-            const _0x5b0f43 = (_0x4cbcd2.n === "起死回生術" ? _0x1430fa(_0x2c6131, _0xf69441) : _0x3cc43b(_0x2c6131, _0xf69441)) && _0x22d3c3[_0x4cbcd2.n][1](_0xf69441) !== false;
+            const _0x5b0f43 = (_0x4cbcd2.n === "起死回生術" || _0x4cbcd2.n === "釋放元素" ? _0x1430fa(_0x2c6131, _0xf69441) : _0x3cc43b(_0x2c6131, _0xf69441)) && _0x22d3c3[_0x4cbcd2.n][1](_0xf69441) !== false;
             if (_0x5b0f43 && _0xf69441.hp <= 0) {
               _0x258e53.push({
                 k: "hit",
@@ -20092,7 +20113,7 @@
       if (function (_0x3bc1d2) {
         for (const _0x5dd508 of Object.keys(_0x3bc1d2.auto.buffs)) {
           const _0x5a7261 = _0x18f24e[_0x5dd508];
-          if (_0x3bc1d2.auto.buffs[_0x5dd508] && _0x22c434(_0x3bc1d2, _0x5dd508) && !((_0x3bc1d2.buffs[_0x5dd508] || 0) > _0x99b6df()) && (_0x5dd508 !== _0xbe17ec || _0x424b19(_0x3bc1d2))) {
+          if (_0x3bc1d2.auto.buffs[_0x5dd508] && _0x22c434(_0x3bc1d2, _0x5dd508) && _0x18f24e[_0x5dd508].type !== "debuff" && !((_0x3bc1d2.buffs[_0x5dd508] || 0) > _0x99b6df()) && (_0x5dd508 !== _0xbe17ec || _0x424b19(_0x3bc1d2))) {
             if (_0x34c69e.includes(_0x5dd508) && _0x423812(_0x3bc1d2).length) {
               _0x3bc1d2.auto.buffs[_0x5dd508] = false;
               _0x954f70.fire("poolFull", {
@@ -21023,7 +21044,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
               for (const _0x25fe88 of ["元素石", "粗糙的米索莉塊", "精靈玉"]) {
                 let _0x30899a = 0;
                 for (let _0x323e62 = 0; _0x323e62 < _0x32ad42; _0x323e62++) {
-                  if (Math.random() * 100 < _0x3ac7e1() * 3) {
+                  if (Math.random() * 100 < _0x3ac7e1() * 3 * __kWorldTree(_0x2b705e)) {
                     _0x30899a++;
                   }
                 }
