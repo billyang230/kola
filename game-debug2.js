@@ -12875,7 +12875,7 @@
       req: {
         knight: 30
       },
-      desc: "先打 1 次普攻,怪物存活時再判「異常魔法命中」,成功使目標暈眩 6 秒(世界王、PK 另有規則,見說明)需裝備巨劍\n📐 用武器打一下普通攻擊(傷害同普攻、沒有額外倍率),打中後再判定是否擊暈。每 6 秒可施放一次(固定 6 秒,不受加速影響;一般狩獵場、世界王、城堡戰都一樣)。 【一般狩獵場】擊暈成功,怪物暈眩 6 秒、期間不會攻擊;王類的怪不會被暈。成功率看「命中值」= 自己等級 + 魔法命中 −(怪物等級 − 10)− 怪物魔防 ÷ 10,每 1 點約 5%,最低 5%、最高 95%(例:55 級、魔法命中 0,打 50 級、魔防 40 的怪 = 11 點 ≈ 55%)。 【世界王、城堡戰】固定 30% 機率讓王暈眩 2 秒(普攻與施法全停);暈完後有 2 秒免疫;王已經在暈時再放不會疊加、也不會延長。 【PK】擊暈判定的命中值再 −2,而且這招在 PK 中有 4 秒專屬冷卻(冷卻時改用普攻);暈眩不疊加。",
+      desc: "先打 1 次普攻,怪物存活時再判「異常魔法命中」,成功使目標暈眩 6 秒(世界王、PK 另有規則,見說明)需裝備雙手劍\n📐 用武器打一下普通攻擊(傷害同普攻、沒有額外倍率),打中後再判定是否擊暈。每 6 秒可施放一次(固定 6 秒,不受加速影響;冷卻中自動改用普攻;一般狩獵場、世界王都一樣)。沒裝雙手劍時不會施放,改用普攻。 【一般狩獵場】擊暈成功,怪物暈眩 6 秒、期間不會攻擊;王類的怪不會被暈。成功率看「命中值」= 自己等級 + 魔法命中 −(怪物等級 − 10)− 怪物魔防 ÷ 10,每 1 點約 5%,最低 5%、最高 95%(例:55 級、魔法命中 0,打 50 級、魔防 40 的怪 = 11 點 ≈ 55%)。 【世界王】固定 30% 機率讓王暈眩 2 秒(普攻與施法全停);暈完後有 2 秒免疫;王已經在暈時再放不會疊加、也不會延長。 【PK】成功率 = 30% + 命中判定(自己等級 −(對手等級 − 10)− 對手魔防 ÷ 30,限 0~20),上限 95%;暈眩 3 秒;這招在 PK 中有 4 秒專屬冷卻(冷卻時改用普攻);暈眩不疊加。",
       icon: "assets/icons/skills/衝擊之暈.png",
       ex: true,
       melee: 1,
@@ -12995,7 +12995,7 @@
       req: {
         knight: 40
       },
-      desc: "持續 180 秒消耗 HP 30需裝備盾牌迴避 ER +15(降低怪物命中你的機率)",
+      desc: "持續 180 秒消耗 HP 30需裝備盾牌迴避 ER +15(降低怪物命中你的機率)\n📐 盾牌或臂甲都算。沒裝盾牌時不會施放;施放後卸下盾牌,ER 加成就沒效果(重新裝上會恢復)。",
       icon: "assets/icons/skills/堅固防護.png",
       ex: true,
       dur: 180,
@@ -16468,6 +16468,9 @@
       if (_0x4f489f(_0x31f33c, "增幅防禦")) {
         _0x31f33c.dr += Math.floor(_0x31f33c.level / 10);
       }
+      if (_0x4f489f(_0x31f33c, "堅固防護") && !__kolaWpnOk(_0x31f33c, "shield")) {
+        _0x31f33c.er -= ((_0x18f24e.sk_堅固防護 || {}).eff || {}).er || 0;
+      }
       if (_0x31f33c.pledgeId || _0x2134e9) {
         const _0x46110a = _0x2018ab(_0x31f33c);
         if (_0x46110a) {
@@ -17985,6 +17988,23 @@
         crit: _0x1b698b
       };
     }
+    /* 騎士技能武器需求：衝擊之暈需雙手劍、堅固防護需盾牌（含臂甲）。eq.wpn 可能是 {n,en} 或決鬥假人的 [名稱, 強化] */
+    function __kolaWpnOk(_0xc, _0xk) {
+      try {
+        const _0xeq = _0xc && _0xc.eq || {};
+        const _0xnm = _0xi => _0xi ? Array.isArray(_0xi) ? _0xi[0] : _0xi.n : null;
+        if (_0xk === "2h") {
+          const _0xw = _0xnm(_0xeq.wpn);
+          return !!_0xw && (_0x213e7d(_0xw) || {}).part === "雙手劍";
+        }
+        if (_0xk === "shield") {
+          return !!_0xnm(_0xeq.shield);
+        }
+        return true;
+      } catch (_0xe) {
+        return true;
+      }
+    }
     function _0x274712(_0x2f22ca, _0x2b251e) {
       if ((_0x2f22ca.sealUntil || 0) > _0x99b6df() && _0x2b251e.type !== "passive") {
         return false;
@@ -17997,6 +18017,18 @@
           } catch (_0x4d1c9b) {}
         }
         return false;
+      }
+      if (_0x2b251e.needWpn === "2h" || _0x2b251e.needWpn === "shield") {
+        if (!__kolaWpnOk(_0x2f22ca, _0x2b251e.needWpn)) {
+          const __nw = _0x2f22ca.noWpnAt = _0x2f22ca.noWpnAt || {};
+          if (_0x2f22ca === _0x29e19e && (!__nw[_0x2b251e.id] || Date.now() - __nw[_0x2b251e.id] > 30000)) {
+            __nw[_0x2b251e.id] = Date.now();
+            try {
+              _0x2cd23c(_0x2b251e.n + (_0x2b251e.needWpn === "2h" ? "需要裝備雙手劍才能施放" : "需要裝備盾牌才能施放"));
+            } catch (_0x4d1c9c) {}
+          }
+          return false;
+        }
       }
       const _0x45179c = _0x929b98(_0x2f22ca, _0x2b251e);
       return !(_0x2f22ca.mp < _0x45179c) && (!_0x2b251e.hpCost || !(_0x2f22ca.hp <= _0x2b251e.hpCost)) && !(_0x2f22ca.mp -= _0x45179c, _0x2b251e.hpCost && _0x2b251e.type !== "convert" && (_0x2f22ca.hp -= _0x2b251e.hpCost), 0);
@@ -19375,10 +19407,14 @@
       const _0x2cd293 = _0xc1ce8f.auto;
       const _0x1a0e8e = _0xc1ce8f.mp / _0xc1ce8f.maxMp * 100;
       const _0x33869f = (_0xc1ce8f.cdAtkUntil || 0) <= _0x99b6df();
-      const _0x40bcdc = _0x1f7961.hp === _0x1f7961.maxHp && _0x22c434(_0xc1ce8f, _0x2cd293.openSkill) && _0x1a0e8e > _0x2cd293.openMp && _0x33869f ? _0x2cd293.openSkill : _0x22c434(_0xc1ce8f, _0x2cd293.atkSkill) && _0x1a0e8e > _0x2cd293.atkMp && _0x33869f ? _0x2cd293.atkSkill : null;
+      const __stunRdy = _0xid => _0xid !== "sk_衝擊之暈" || !((_0xc1ce8f.cdStun || 0) > _0x99b6df());
+      const _0x40bcdc = _0x1f7961.hp === _0x1f7961.maxHp && _0x22c434(_0xc1ce8f, _0x2cd293.openSkill) && __stunRdy(_0x2cd293.openSkill) && _0x1a0e8e > _0x2cd293.openMp && _0x33869f ? _0x2cd293.openSkill : _0x22c434(_0xc1ce8f, _0x2cd293.atkSkill) && __stunRdy(_0x2cd293.atkSkill) && _0x1a0e8e > _0x2cd293.atkMp && _0x33869f ? _0x2cd293.atkSkill : null;
       const _0x1bcf47 = _0x40bcdc && _0x18f24e[_0x40bcdc];
       if (_0x1bcf47 && _0x1bcf47.type === "atk" && _0x274712(_0xc1ce8f, _0x1bcf47)) {
         _0xc1ce8f.cdAtkUntil = _0x99b6df() + _0xc1ce8f.aspd * 2000;
+        if (_0x1bcf47.n === "衝擊之暈") {
+          _0xc1ce8f.cdStun = _0x99b6df() + 6000;
+        }
         const _0x3e3858 = _0x1bcf47.aoe ? _0x412d79.map((_0x31a2cb, _0x31ed67) => [_0x31a2cb, _0x31ed67]).filter(([_0x9465b3]) => _0x9465b3).slice(0, 3) : [[_0x1f7961, _0x3b761e]];
         for (const [_0x3f2dc7, _0x50a04e] of _0x3e3858) {
           if (_0x1bcf47.dice) {
@@ -19404,8 +19440,11 @@
             } finally {
               _0x3ca997 = 1;
             }
-            if (_0x1bcf47.n === "衝擊之暈" && _0x3f2dc7.hp > 0 && _0x3cc43b(_0xc1ce8f, _0x3f2dc7)) {
-              _0x3f2dc7.stun = _0x99b6df() + 6000;
+            if (_0x1bcf47.n === "衝擊之暈" && _0x3f2dc7.hp > 0 && (_0x3f2dc7.wb ? !((_0x3f2dc7.stun || 0) > _0x99b6df()) && !((_0x3f2dc7.stunImm || 0) > _0x99b6df()) && Math.random() < 0.3 : _0x3cc43b(_0xc1ce8f, _0x3f2dc7))) {
+              _0x3f2dc7.stun = _0x99b6df() + (_0x3f2dc7.wb ? 2000 : 6000);
+              if (_0x3f2dc7.wb) {
+                _0x3f2dc7.stunImm = _0x3f2dc7.stun + 2000;
+              }
               _0x343b52.push({
                 k: "hit",
                 idx: _0x50a04e,
@@ -21095,7 +21134,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
           }
         }
       };
-      ["cdDrain", "cdConv", "cdHide", "cdShield", "tgz", "cdTgz", "sealUntil", "slowUntil", "sealImm", "poisonUntil", "stunUntil", "stunImm"].forEach(_0x540a40 => {
+      ["cdDrain", "cdConv", "cdHide", "cdShield", "cdStun", "tgz", "cdTgz", "sealUntil", "slowUntil", "sealImm", "poisonUntil", "stunUntil", "stunImm"].forEach(_0x540a40 => {
         if (_0x2b705e[_0x540a40] > 1000000000000) {
           _0x2b705e[_0x540a40] -= _0xe98026;
         }
@@ -27860,7 +27899,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
               _0x427584(_0x5aa079, "被冰雪暴打出現身");
             }
             _0x5542b8();
-            _0x1d7671.cds[_0x2baccc.id] = _0x99b6df() + _0x144dd4(_0x3d6869, _0x2baccc);
+            _0x1d7671.cds[_0x2baccc.id] = _0x99b6df() + (_0x2baccc.n === "衝擊之暈" ? Math.max(4000, _0x144dd4(_0x3d6869, _0x2baccc)) : _0x144dd4(_0x3d6869, _0x2baccc));
             if (_0x2baccc.dice) {
               const _0xc7f1e = _0x31d34b(_0x5aa079, true, _0x3d6869);
               if (_0xc7f1e) {
