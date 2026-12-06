@@ -1,6 +1,6 @@
 // 可樂測試服：快取靜態檔，第二次起開啟幾乎秒開
 const V = "kola-sw-3";
-const STATIC = /\/(assets\/|vendor\/|boot-pack-[^/]+\.json$|assets-index\.json$)/;
+const STATIC = /\/(assets\/|vendor\/|assets-index\.json$)/;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
