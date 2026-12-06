@@ -12733,7 +12733,7 @@
       req: {
         dark: 15
       },
-      desc: "持續 320 秒\n你的武器淬上了劇毒。(效果尚未開放)",
+      desc: "持續 320 秒\n你的武器淬上了劇毒。\n📐 每次普攻命中 20% 機率讓怪物中毒 5 秒，每秒扣 20 HP。",
       icon: "assets/icons/skills/附加劇毒.png",
       ex: true,
       dur: 320,
@@ -12967,7 +12967,7 @@
       req: {
         dark: 30
       },
-      desc: "持續 320 秒\n你對毒素產生了抵抗。\n📐 自己中毒時每跳傷害減半。目前只有傲慢之塔的變種楊果里恩、奇美拉、扭曲的潔尼斯女王會對玩家上毒。",
+      desc: "持續 320 秒\n你對毒素產生了抵抗。\n📐 自己中毒時每跳傷害減半(每秒 -20 → -10 HP)。打怪時目前只有死亡的殭屍王會讓你中毒;決鬥時對手的附加劇毒也同樣減半。",
       icon: "assets/icons/skills/毒性抵抗.png",
       ex: true,
       dur: 320,
@@ -13394,10 +13394,11 @@
       req: {
         dark: 45
       },
-      desc: "你凝聚全身之力，致命一擊！\n📐 施放後 HP 與 MP 都變 1;傷害 = (武器骰最大值 + 近戰傷害 + 額外傷害 − 怪物 DR) × 爆傷 × (施放前 MP ÷ 最大 MP × 5),必中必爆。30 秒冷卻,HP 或 MP 只剩 1 時不會施放;PK 不會施放。",
+      desc: "你凝聚全身之力，致命一擊！\n📐 施放後 HP 與 MP 都變 1;傷害 = (武器骰最大值 + 近戰傷害 + 額外傷害) × 2(必爆) × (施放前 MP ÷ 最大 MP × 5),必中;破壞盔甲等增傷效果照樣加成。30 秒冷卻,HP 或 MP 只剩 1 時不會施放;只在打怪時有效(決鬥/PK 不能選)。⚠ 施放後只剩 1 HP,建議設成開怪技能並開啟自動喝水。",
       icon: "assets/icons/skills/會心一擊.png",
       ex: true,
-      melee: 2,
+      melee: 1,
+      pveOnly: true,
       price: 1200
     }, {
       id: "sk_極光雷電",
@@ -16973,7 +16974,7 @@
           n: "緩速（攻擊速度 -30%，剩 " + Math.ceil((_0x218ffb.slowUntil - _0x99b6df()) / 1000) + " 秒）",
           icon: _0x52ffca("緩速術")
         }] : []).concat((_0x218ffb.poisonUntil || 0) > _0x99b6df() ? [{
-          n: "中毒（每秒 -20 HP，剩 " + Math.ceil((_0x218ffb.poisonUntil - _0x99b6df()) / 1000) + " 秒；可用安特的樹枝解除）",
+          n: "中毒（每秒 -" + (_0x218ffb.buffs && _0x4f489f(_0x218ffb, "毒性抵抗") ? 10 : 20) + " HP，剩 " + Math.ceil((_0x218ffb.poisonUntil - _0x99b6df()) / 1000) + " 秒；可用安特的樹枝解除）",
           icon: _0x52ffca("解毒術")
         }] : []).concat((_0x218ffb.stunUntil || 0) > _0x99b6df() ? [{
           n: (_0x218ffb.stunKind || "昏迷") + "（無法行動，剩 " + Math.ceil((_0x218ffb.stunUntil - _0x99b6df()) / 1000) + " 秒）",
@@ -19409,13 +19410,34 @@
       const _0x2cd293 = _0xc1ce8f.auto;
       const _0x1a0e8e = _0xc1ce8f.mp / _0xc1ce8f.maxMp * 100;
       const _0x33869f = (_0xc1ce8f.cdAtkUntil || 0) <= _0x99b6df();
-      const __stunRdy = _0xid => _0xid !== "sk_衝擊之暈" || !((_0xc1ce8f.cdStun || 0) > _0x99b6df());
+      const __stunRdy = _0xid => _0xid === "sk_會心一擊" ? !((_0xc1ce8f.cdCrit || 0) > _0x99b6df()) && _0xc1ce8f.hp > 1 && _0xc1ce8f.mp > 1 : _0xid !== "sk_衝擊之暈" || !((_0xc1ce8f.cdStun || 0) > _0x99b6df());
       const _0x40bcdc = _0x1f7961.hp === _0x1f7961.maxHp && _0x22c434(_0xc1ce8f, _0x2cd293.openSkill) && __stunRdy(_0x2cd293.openSkill) && _0x1a0e8e > _0x2cd293.openMp && _0x33869f ? _0x2cd293.openSkill : _0x22c434(_0xc1ce8f, _0x2cd293.atkSkill) && __stunRdy(_0x2cd293.atkSkill) && _0x1a0e8e > _0x2cd293.atkMp && _0x33869f ? _0x2cd293.atkSkill : null;
       const _0x1bcf47 = _0x40bcdc && _0x18f24e[_0x40bcdc];
       if (_0x1bcf47 && _0x1bcf47.type === "atk" && _0x274712(_0xc1ce8f, _0x1bcf47)) {
         _0xc1ce8f.cdAtkUntil = _0x99b6df() + _0xc1ce8f.aspd * 2000;
         if (_0x1bcf47.n === "衝擊之暈") {
           _0xc1ce8f.cdStun = _0x99b6df() + 6000;
+        }
+        if (_0x1bcf47.n === "會心一擊") {
+          // 黑暗妖精「會心一擊」：必中必爆，傷害依施放前 MP 比例放大，施放後 HP/MP 都剩 1，冷卻 30 秒
+          const __kMpR = _0xc1ce8f.mp / Math.max(1, _0xc1ce8f.maxMp);
+          const __kBase = Math.max(1, ((_0xc1ce8f.dice || [0])[0] || 0) + (_0xc1ce8f.meleeDmg || 0) + (_0xc1ce8f.extraDmg || 0));
+          const __kDmg = Math.max(1, Math.round(__kBase * 2 * __kMpR * 5 * _0x4d33b8(_0x1f7961)));
+          _0xc1ce8f.cdCrit = _0x99b6df() + 30000;
+          _0xc1ce8f.hp = 1;
+          _0xc1ce8f.mp = 1;
+          _0x1f7961.sleep = 0;
+          _0x1f7961.hp = Math.max(0, _0x1f7961.hp - __kDmg);
+          _0x5bfd98(_0x1bcf47.n, _0x3b761e);
+          _0x343b52.push({
+            k: "hit",
+            idx: _0x3b761e,
+            dmg: __kDmg,
+            crit: true,
+            icon: _0x1bcf47.icon
+          });
+          _0xbe0b42("施放 會心一擊，造成 " + __kDmg + " 點傷害（HP/MP 剩 1）");
+          return _0x27779d(_0x343b52);
         }
         const _0x3e3858 = _0x1bcf47.aoe ? _0x412d79.map((_0x31a2cb, _0x31ed67) => [_0x31a2cb, _0x31ed67]).filter(([_0x9465b3]) => _0x9465b3).slice(0, 3) : [[_0x1f7961, _0x3b761e]];
         for (const [_0x3f2dc7, _0x50a04e] of _0x3e3858) {
@@ -19751,8 +19773,10 @@
           return;
         }
       }
-      _0x20ce55.hp = Math.max(0, _0x20ce55.hp - 20);
-      _0xbe0b42("☠ 中毒，受到 20 點傷害");
+      // 黑暗妖精「毒性抵抗」：中毒每跳傷害減半
+      const __kPd = _0x4f489f(_0x20ce55, "毒性抵抗") ? 10 : 20;
+      _0x20ce55.hp = Math.max(0, _0x20ce55.hp - __kPd);
+      _0xbe0b42("☠ 中毒，受到 " + __kPd + " 點傷害" + (__kPd < 20 ? "（毒性抵抗）" : ""));
       if (_0x20ce55.hp <= 0) {
         _0x20ce55.poisonUntil = 0;
         _0x20ce55.stunUntil = 0;
@@ -28024,7 +28048,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       };
       for (const _0x2c6c6d of [_0x542d10.atkSkill, _0x542d10.atkSkill2]) {
         const _0x2baccc = _0x2c6c6d && _0x18f24e[_0x2c6c6d];
-        if (_0x2baccc && _0x22c434(_0x3d6869, _0x2baccc.id) && !((_0x1d7671.cds[_0x2baccc.id] || 0) > _0x99b6df()) && _0x3d6869.mp / Math.max(1, _0x3d6869.maxMp) > 0.05 && (_0x2baccc.n !== "衝擊之暈" || !((_0x5d1c0a.stun || 0) > _0x99b6df()) && !((_0x5d1c0a.sleep || 0) > _0x99b6df())) && (!_0x5aa079.cloak || _0x2baccc.n === "冰雪暴") && (_0x5aa079.cloak && _0x2baccc.n === "冰雪暴" && _0x2c6c6d === _0x542d10.atkSkill || _0x38f8a2(_0x1d7671, _0x5aa079, _0x2baccc))) {
+        if (_0x2baccc && !_0x2baccc.pveOnly && _0x22c434(_0x3d6869, _0x2baccc.id) && !((_0x1d7671.cds[_0x2baccc.id] || 0) > _0x99b6df()) && _0x3d6869.mp / Math.max(1, _0x3d6869.maxMp) > 0.05 && (_0x2baccc.n !== "衝擊之暈" || !((_0x5d1c0a.stun || 0) > _0x99b6df()) && !((_0x5d1c0a.sleep || 0) > _0x99b6df())) && (!_0x5aa079.cloak || _0x2baccc.n === "冰雪暴") && (_0x5aa079.cloak && _0x2baccc.n === "冰雪暴" && _0x2c6c6d === _0x542d10.atkSkill || _0x38f8a2(_0x1d7671, _0x5aa079, _0x2baccc))) {
           if (_0x2baccc.type === "debuff" && !_0x2baccc.pveOnly && _0x22d3c3[_0x2baccc.n] && !_0x23a23f(_0x2baccc, _0x5d1c0a) && _0x2baccc.n !== "起死回生術" && _0x274712(_0x3d6869, _0x2baccc)) {
             _0x5542b8();
             _0x1d7671.cds[_0x2baccc.id] = _0x99b6df() + _0x144dd4(_0x3d6869, _0x2baccc);
@@ -28303,7 +28327,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
           }
         }
         if (_0x5ca03d && (_0x47e15a.t.poison || 0) > _0x99b6df()) {
-          _0x590b17(_0x47e15a, 20, {
+          _0x590b17(_0x47e15a, _0x47e15a.c && _0x47e15a.c.buffs && _0x4f489f(_0x47e15a.c, "毒性抵抗") ? 10 : 20, {
             darkKey: "w",
             icon: _0x52ffca("附加劇毒"),
             who: "劇毒"
