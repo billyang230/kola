@@ -17450,6 +17450,163 @@
         console.error(_0x3473d7);
       }
     };
+    /* ===== 打怪手感（2026-12-07）：戰鬥補丁＋延遲存檔。只影響畫面更新與存檔時機，不碰任何戰鬥數值 =====
+       戰鬥中多數更新只是血量／MP／命中特效／日誌：這時不做完整能力重算（_0x3a5c90）也不組整包 state，
+       只送精簡補丁（前端 renderState 本來就會 merge char／monsters）。下列任一情況一律走完整重算＋完整 state：
+       非一般狩獵（大廳、王、組隊）、玩家操作（socket emit）、背包／裝備／技能／狀態清單／等級／屬性／設定等簽章變了、
+       任何 buff／緩速／天公仔／祈禱／血盟祝福到期、角色倒下，以及距離上次完整更新超過 1 秒（保底同步）。 */
+    let __kLast = null;
+    let __kForce = true;
+    const __kFULL_MS = 1000;
+    const __kSig = _c => {
+      let _n = 0, _s = 0, _e = "";
+      for (const _it of _c.inv || []) {
+        _n++;
+        _s += (_it.cnt || 1) * 7 + (_it.lock ? 1 : 0) + (_it.en || 0) * 3;
+      }
+      const _eq = _c.eq || {};
+      for (const _k in _eq) {
+        const _v = _eq[_k];
+        _e += _k + ":" + (_v ? _v.n + "+" + (_v.en || 0) : "") + ";";
+      }
+      return [_0x24c05e, _0x497ad9, _c.level, _c.cls, _n, _s, _e, Object.keys(_c.buffs || {}).join(","), (_c.skills || []).length, _c.summon ? _c.summon.n + "x" + _c.summon.cnt : "", _c.charm ? _c.charm.n : "", _c.spirit ? _c.spirit.ele + "/" + _c.spirit.big : "", _c.poly ? _c.poly.n : "", _c.elfEle || "", _c._rest ? 1 : 0, _c.sealUntil || 0, _c.stunUntil || 0, _c.poisonUntil || 0, JSON.stringify(_c.attr || {}), JSON.stringify(_c.pana || {}), JSON.stringify(_c.auto || {}), (_c.autoSell || []).length, _c.pledgeId || "", _c.pkSet ? JSON.stringify(_c.pkSet) : ""].join("|");
+    };
+    /* 下一個會讓能力值改變的時間點（遊戲時間）：任何 buff、緩速、天公仔、祈禱、血盟祝福到期 */
+    const __kNextExpiry = _c => {
+      const _now = _0x99b6df();
+      let _m = Infinity;
+      const _t = _v => {
+        _v = +_v || 0;
+        if (_v > _now && _v < _m) {
+          _m = _v;
+        }
+      };
+      for (const _k in _c.buffs || {}) {
+        _t(_c.buffs[_k]);
+      }
+      _t(_c.slowUntil);
+      _t(_c.tgz);
+      if (_c.pray && _c.pray.until) {
+        _t(_now + (_c.pray.until - Date.now()));
+      }
+      try {
+        const _pl = _0x2018ab(_c);
+        if (_pl && _pl.bless) {
+          for (const _k in _pl.bless) {
+            _t(_pl.bless[_k]);
+          }
+        }
+      } catch (_x) {}
+      return _m;
+    };
+    const __kCanPatch = () => {
+      const _c = _0x29e19e;
+      if (__kForce || !__kLast || !_c || _0x24c05e !== "combat" || _0x4fecf8 || _0x106d82.on || _c.duel3 || !(_c.hp > 0)) {
+        return false;
+      }
+      if (typeof lastState === "undefined" || !lastState || lastState.mode !== "combat" || !lastState.char) {
+        return false;
+      }
+      if (__kLast.c !== _c || performance.now() - __kLast.t >= __kFULL_MS || _0x99b6df() >= __kLast.exp) {
+        return false;
+      }
+      return __kSig(_c) === __kLast.sig;
+    };
+    const __kRsp = () => _0x106d82.guest ? _0x106d82.rsp || [] : _0x412d79.map((_0x144010, _0x331d31) => !_0x144010 && _0x24c05e === "combat" && _0x1c163d[_0x331d31] > _0x99b6df() ? _0x1c163d[_0x331d31] - _0x99b6df() : 0);
+    const __kAllies = () => [_0x479244(_0x29e19e) && {
+      k: "charm",
+      n: _0x29e19e.charm.n,
+      img: _0x29e19e.charm.img
+    }, _0x578bb9(_0x29e19e) && {
+      k: "spirit",
+      ele: _0x29e19e.spirit.ele,
+      big: _0x29e19e.spirit.big
+    }].filter(Boolean).concat(_0x423812(_0x29e19e).map((_0x9d70e3, _0xbfe702) => ({
+      k: "pet:" + _0xbfe702 + ":" + _0x9d70e3,
+      n: _0x9d70e3,
+      img: _0x4ac22b[_0x9d70e3] && _0x4ac22b[_0x9d70e3].img || _0x56593b(_0x5e0bb2(_0x9d70e3))
+    })));
+    const __kSummon = () => _0x520a1f(_0x29e19e) ? {
+      n: _0x29e19e.summon.n,
+      cnt: _0x29e19e.summon.cnt
+    } : null;
+    const __kPatch = _z => {
+      const _c = _0x29e19e;
+      /* 完整重算最後一步是把 HP/MP 夾在上限內；最大值沒變（簽章與到期都沒變）時結果相同，這裡照做 */
+      _c.hp = Math.min(_c.hp == null ? _c.maxHp : _c.hp, _c.maxHp);
+      _c.mp = Math.min(_c.mp == null ? _c.maxMp : _c.mp, _c.maxMp);
+      return {
+        __patch: 1,
+        mode: _0x24c05e,
+        zoneId: _0x497ad9,
+        zoneName: _z.name || "",
+        monsters: _0x412d79.map(_0x18a40c => _0x18a40c && {
+          n: _0x18a40c.n,
+          img: _0x18a40c.img,
+          hp: _0x18a40c.hp,
+          maxHp: _0x18a40c.maxHp
+        }),
+        rsp: __kRsp(),
+        room: _0x1972c9(),
+        targetIdx: _0x3b761e,
+        char: {
+          level: _c.level,
+          exp: _c.exp,
+          expToNext: _c.expToNext,
+          gold: _c.gold,
+          autoSpend: _c.autoSpend || 0,
+          hp: _c.hp,
+          maxHp: _c.maxHp,
+          mp: _c.mp,
+          maxMp: _c.maxMp,
+          resting: !!_c._rest
+        },
+        log: _0x258df1.slice(-60),
+        mockSummon: __kSummon(),
+        mockAllies: __kAllies()
+      };
+    };
+    const __kMarkFull = () => {
+      const _c = _0x29e19e;
+      __kForce = false;
+      __kLast = _c ? {
+        c: _c,
+        t: performance.now(),
+        sig: __kSig(_c),
+        exp: __kNextExpiry(_c)
+      } : null;
+    };
+    /* 存檔：戰鬥中最多每 3 秒寫一次（節流，不會因為一直打而永遠不存）；
+       離開戰鬥、回城、大廳、角色倒下 → 下一次更新立刻存；切走分頁／關頁也立刻存 */
+    let __kSaveT = 0;
+    const __kSaveNow = () => {
+      if (__kSaveT) {
+        clearTimeout(__kSaveT);
+        __kSaveT = 0;
+      }
+      _0x2060cc();
+    };
+    const __kSaveSoon = () => {
+      if (_0x24c05e === "combat" && _0x29e19e && _0x29e19e.hp > 0 && !_0x39ac12) {
+        __kSaveT ||= setTimeout(__kSaveNow, 3000);
+        return;
+      }
+      __kSaveNow();
+    };
+    const __kSaveFlush = () => {
+      if (__kSaveT) {
+        __kSaveNow();
+      }
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        __kSaveFlush();
+      }
+    });
+    addEventListener("pagehide", __kSaveFlush);
+    addEventListener("beforeunload", __kSaveFlush);
+    window.__kSaveFlush = __kSaveFlush;
+    window.__kFeel = { last: () => __kLast, force: () => { __kForce = true; }, pending: () => !!__kSaveT };
     function _0x27779d(_0x500c4f) {
       if (_0x39ac12) {
         return;
@@ -17486,8 +17643,11 @@
       if (_0x24c05e === "combat" && _0x497ad9 && _0x497ad9 !== "lobby" && !(_0x4167d7(_0x497ad9) || {}).safe) {
         _0x29e19e.lastHunt = _0x497ad9;
       }
-      _0x3a5c90(_0x29e19e);
-      const _0x22d84d = function () {
+      const __kLite = __kCanPatch();
+      if (!__kLite) {
+        _0x3a5c90(_0x29e19e);
+      }
+      const _0x22d84d = __kLite ? null : function () {
         const _0x280c05 = _0x29e19e;
         return {
           book: _0x46478d.filter(_0x19c7c2 => _0xb4b211(_0x280c05, _0x19c7c2) != null).map(_0x498370 => ({
@@ -17520,7 +17680,7 @@
           }))
         };
       }();
-      const _0x5ace93 = {
+      const _0x5ace93 = __kLite ? __kPatch(_0x5f2b76) : {
         mode: _0x24c05e,
         zoneId: _0x497ad9,
         zoneName: _0x5f2b76.name || "",
@@ -17536,13 +17696,13 @@
           hp: _0x18a40c.hp,
           maxHp: _0x18a40c.maxHp
         }),
-        rsp: _0x106d82.guest ? _0x106d82.rsp || [] : _0x412d79.map((_0x144010, _0x331d31) => !_0x144010 && /^pride_f(30|40)$/.test(_0x497ad9) && _0x331d31 === 4 && _0x1c163d[_0x331d31] > _0x99b6df() ? _0x1c163d[_0x331d31] - _0x99b6df() : 0),
+        rsp: __kRsp(),
         room: _0x1972c9(),
         lastHunt: _0x29e19e.lastHunt || "",
         targetIdx: _0x3b761e,
         char: _0x3e7557(),
         log: _0x258df1.slice(-60),
-        inv: (_0x29e19e.inv.sort((_0x240861, _0x4e68eb) => (_0x4e68eb.lock ? 1 : 0) - (_0x240861.lock ? 1 : 0)), _0x29e19e.inv).map(_0x2c7661 => Object.assign(_0x386b20(_0x2c7661), {
+        inv: ((_0x29e19e.inv.every((_0x2a, _0x2b, _0x2c) => !_0x2b || !_0x2a.lock || _0x2c[_0x2b - 1].lock) || _0x29e19e.inv.sort((_0x240861, _0x4e68eb) => (_0x4e68eb.lock ? 1 : 0) - (_0x240861.lock ? 1 : 0))), _0x29e19e.inv).map(_0x2c7661 => Object.assign(_0x386b20(_0x2c7661), {
           uid: _0x187a75(_0x2c7661)
         })),
         eq: _0x420f31(),
@@ -17623,26 +17783,14 @@
         pkCls: _0x29e19e.cls,
         pkLog: _0x29e19e.pkLog || [],
         autoSell: _0x1a9b50(_0x29e19e),
-        mockSummon: _0x520a1f(_0x29e19e) ? {
-          n: _0x29e19e.summon.n,
-          cnt: _0x29e19e.summon.cnt
-        } : null,
-        mockAllies: [_0x479244(_0x29e19e) && {
-          k: "charm",
-          n: _0x29e19e.charm.n,
-          img: _0x29e19e.charm.img
-        }, _0x578bb9(_0x29e19e) && {
-          k: "spirit",
-          ele: _0x29e19e.spirit.ele,
-          big: _0x29e19e.spirit.big
-        }].filter(Boolean).concat(_0x423812(_0x29e19e).map((_0x9d70e3, _0xbfe702) => ({
-          k: "pet:" + _0xbfe702 + ":" + _0x9d70e3,
-          n: _0x9d70e3,
-          img: _0x4ac22b[_0x9d70e3] && _0x4ac22b[_0x9d70e3].img || _0x56593b(_0x5e0bb2(_0x9d70e3))
-        }))),
+        mockSummon: __kSummon(),
+        mockAllies: __kAllies(),
         pet: _0x58b44(_0x29e19e)
       };
       var _0x5d39e2;
+      if (!__kLite) {
+        __kMarkFull();
+      }
       if (_0x4fecf8) {
         _0x5ace93.mode = _0x24c05e === "combat" ? "bosscombat" : "boss";
         _0x5ace93.zoneName = _0x4fecf8.n;
@@ -17749,7 +17897,7 @@
       } catch (_0x56daa1) {}
       _0x954f70.fire("state", _0x5ace93);
       _0x954f70.fire("serverLevel", _0x5994c9.serverLevel || 56);
-      _0x2060cc();
+      __kSaveSoon();
       _0x31d269();
     }
     const _0x319a96 = {
@@ -31435,7 +31583,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
                 _0x2153f0({
                   k: "snap",
                   mons: _0x412d79.map(_0x5136cd => _0x5136cd ? Object.assign({}, _0x5136cd) : null),
-                  rsp: _0x412d79.map((_0x29afe7, _0x40e297) => !_0x29afe7 && _0x40e297 === 4 && _0x1c163d[_0x40e297] > _0x99b6df() ? _0x1c163d[_0x40e297] - _0x99b6df() : 0),
+                  rsp: _0x412d79.map((_0x29afe7, _0x40e297) => !_0x29afe7 && _0x1c163d[_0x40e297] > _0x99b6df() ? _0x1c163d[_0x40e297] - _0x99b6df() : 0),
                   rsa: _0x412d79.map((_0x1157a8, _0x2370c4) => !_0x1157a8 && _0x1c163d[_0x2370c4] > _0x99b6df() ? _0x1c163d[_0x2370c4] - _0x99b6df() : 0),
                   amp: Math.max(0, _0x5ec6ca - _0x99b6df()),
                   mul: _0x106d82.mulPrev,
@@ -34573,6 +34721,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         }
       }
       emit(_0x4b6198, ..._0xf49bfb) {
+        __kForce = true;
         if (window.__remoteEmit) {
           return window.__remoteEmit(this, _0x4b6198, _0xf49bfb);
         }
