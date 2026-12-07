@@ -1,18 +1,36 @@
 name: keepalive
-# 每 2 天戳一下 Supabase，避免免費方案因 7 天沒活動被暫停
+# 每天讀一次 Supabase 資料庫，避免免費方案因 7 天沒活動被暫停
+# 時間：每天 UTC 03:17（台灣時間 11:17）；也可以在 Actions 頁面手動按 Run workflow
 on:
   schedule:
-    - cron: "17 3 */2 * *"
+    - cron: "17 3 * * *"
   workflow_dispatch:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SB_URL: https://kcjzxbkjrnggmwhxngzl.supabase.co
+      SB_KEY: sb_publishable_Oe1-HcjPVt4nNVm51ozslQ_LblbFN9b # 公開金鑰（網頁裡本來就有），不是密鑰
     steps:
-      - name: ping supabase
+      - name: read database
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: sb_publishable_Oe1-HcjPVt4nNVm51ozslQ_LblbFN9b" \
-            "https://kcjzxbkjrnggmwhxngzl.supabase.co/rest/v1/settings?select=key&limit=1")
-          echo "HTTP $code"
-          # 匿名帳號沒有讀取權限會回 401/403，但請求已經打到資料庫，同樣算有活動
-          case "$code" in 200|401|403) exit 0;; *) exit 1;; esac
+          # 1. 真正查一次資料庫：呼叫 player_total()（總玩家數），成功會回 200 和一個數字
+          body=$(mktemp)
+          code=$(curl -s -o "$body" -w "%{http_code}" --retry 3 --retry-delay 10 \
+            -X POST -H "apikey: $SB_KEY" -H "Content-Type: application/json" -d '{}' \
+            "$SB_URL/rest/v1/rpc/player_total")
+          echo "player_total → HTTP $code，回應：$(head -c 200 "$body")"
+          if [ "$code" = "200" ]; then
+            echo "✅ 資料庫讀取成功，目前總玩家數：$(cat "$body")"
+            exit 0
+          fi
+
+          # 2. 備用：舊的打法（匿名讀 settings；沒權限會回 401/403，但請求一樣有打到資料庫）
+          code=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 10 \
+            -H "apikey: $SB_KEY" "$SB_URL/rest/v1/settings?select=key&limit=1")
+          echo "settings → HTTP $code"
+          case "$code" in
+            200|401|403) echo "::warning::player_total 讀取失敗，改用備用請求（HTTP $code）"; exit 0;;
+            *) echo "::error::資料庫連不上（HTTP $code），專案可能已被暫停，請到 Supabase 後台確認"; exit 1;;
+          esac
