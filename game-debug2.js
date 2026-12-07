@@ -20550,6 +20550,9 @@
             const _0x55b335 = _0x4a9392(_0x2afc87, _0x49dfd5);
             _0x2afc87.gold -= _0x151d8e[_0x49dfd5].buy;
             _0x2afc87.autoSpend = (_0x2afc87.autoSpend || 0) + _0x151d8e[_0x49dfd5].buy;
+            if (_0x113bbf) {
+              _0x113bbf.buyPot = (_0x113bbf.buyPot || 0) + 1;
+            }
             _0x2afc87.hp = Math.min(_0x2afc87.maxHp, _0x2afc87.hp + _0x55b335);
             _0x5bfd98(_0x108eee[_0x49dfd5]);
             _0x59989a(_0x55b335);
@@ -21108,6 +21111,86 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       }
     }
     const _0x5e4a85 = 86400; // 離線掛機收益上限 24 小時
+    // ===== 離線掛機：藥水能撐多久（只給離線結算用）=====
+    const __kHealOf = _0xi => _0xi.lock || _0xi.en ? 0 : _0x2665cc(_0xi.n);
+    // 背包裡自動喝得到的藥水，換算成總回復量（不同藥水才能一起算）
+    const __kHealStock = _0xc => (_0xc.inv || []).reduce((_0xs, _0xi) => _0xs + __kHealOf(_0xi) * (_0xi.cnt || 0), 0);
+    // 用取樣的 30 分鐘算：照這個喝法，藥水（加上買得起的）還能再撐幾個 30 分鐘。撐得住就回 Infinity
+    const __kPotPlan = (_0xc, _0xrun, _0xstock0, _0xgold0) => {
+      const _0xa = _0xc.auto || {};
+      const _0xname = __kPotName(_0xa.potType);
+      const _0xheal = _0x2665cc(_0xname);
+      const _0xprice = (_0x151d8e[_0xname] || {}).buy || 0;
+      const _0xrs = _0xrun.restock || { n: 0, gold: 0 };
+      const _0xdirect = _0xrun.buyPot || 0;
+      const _0xbagUse = Object.entries(_0xrun.used).reduce((_0xs, [_0xn, _0xk]) => _0xs + _0x2665cc(_0xn) * _0xk, 0);
+      const _0xuse = _0xbagUse + _0xdirect * _0xheal;
+      const _0xstock = __kHealStock(_0xc);
+      const _0xdrop = Math.max(0, _0xstock - _0xstock0 + _0xbagUse - _0xrs.n * _0xheal);
+      const _0xpotGold = _0xrs.gold + _0xdirect * _0xprice; // 取樣期間買藥水花的錢
+      const _0xrestock = +_0xa.restockAt > 0 && _0x497ad9 !== "oblivion_island";
+      const _0xcanBuy = !!(_0xprice && _0xheal && (_0xa.autoBuyPot || _0xrestock));
+      const _0xnet = _0xuse - _0xdrop;
+      const _0xunit = _0xcanBuy ? _0xprice / _0xheal : 0; // 每 1 點回復量多少金幣
+      const _0xincome = _0xc.gold - _0xgold0 + _0xpotGold; // 不算藥水的淨收入（含自動賣出）
+      let _0xmax = Infinity;
+      // 庫存＋金幣實際減少的量不到用量 3%，代表撿到的或賺到的已經夠喝，不設限
+      const _0xdrain = _0xstock0 - _0xstock + (_0xcanBuy ? (_0xgold0 - _0xc.gold) / _0xunit : 0);
+      if (_0xnet > 0 && _0xdrain > _0xuse * 0.03) {
+        _0xmax = _0xstock / _0xnet;
+        if (_0xcanBuy) {
+          const _0xlose = _0xnet * _0xunit - _0xincome;
+          _0xmax = _0xlose <= 0 ? Infinity : Math.max(_0xmax, (Math.max(0, _0xc.gold) + _0xstock * _0xunit) / _0xlose);
+        }
+      }
+      return { max: _0xmax, use: _0xuse, potGold: _0xpotGold, directGold: _0xdirect * _0xprice, name: _0xname, heal: _0xheal, price: _0xprice, canBuy: _0xcanBuy, restock: _0xrestock };
+    };
+    // 推算期間的藥水實際扣掉：先喝設定的那種，再用金幣買，最後才喝別種（跟即時掛機同順序）
+    const __kPotPay = (_0xc, _0xrun, _0xp, _0xneed) => {
+      const _0xdrink = _0xi => {
+        const _0xk = Math.min(_0xi.cnt || 0, Math.ceil(_0xneed / __kHealOf(_0xi)));
+        if (_0xk > 0) {
+          _0xneed -= _0xk * __kHealOf(_0xi);
+          _0xrun.used[_0xi.n] = (_0xrun.used[_0xi.n] || 0) + _0xk;
+          _0x53c5ff(_0xi, _0xk);
+        }
+      };
+      const _0xbook = (_0xn, _0xtrips) => {
+        const _0xr = _0xrun.restock = _0xrun.restock || { trips: 0, n: 0, gold: 0 };
+        _0xr.trips += _0xtrips;
+        _0xr.n += _0xn;
+        _0xr.gold += _0xn * _0xp.price;
+        _0xc.gold -= _0xn * _0xp.price;
+      };
+      const _0xheals = () => _0xc.inv.filter(_0xi => __kHealOf(_0xi) > 0).sort((_0xx, _0xy) => __kHealOf(_0xy) - __kHealOf(_0xx));
+      for (const _0xi of _0xheals().filter(_0xi => _0xi.n === _0xp.name)) {
+        if (_0xneed > 0) _0xdrink(_0xi);
+      }
+      if (_0xneed > 0 && _0xp.canBuy) {
+        const _0xn = Math.min(Math.ceil(_0xneed / _0xp.heal), Math.floor(Math.max(0, _0xc.gold) / _0xp.price));
+        _0xneed -= _0xn * _0xp.heal;
+        if (_0xn > 0 && _0xp.restock) {
+          const _0xpl = __kRestockPlan(_0xc, 0);
+          _0xbook(_0xn, Math.max(1, Math.round(_0xn / Math.max(1, _0xpl.to - _0xpl.at))));
+          _0xrun.used[_0xp.name] = (_0xrun.used[_0xp.name] || 0) + _0xn;
+        } else if (_0xn > 0) {
+          _0xc.gold -= _0xn * _0xp.price;
+          _0xc.autoSpend = (_0xc.autoSpend || 0) + _0xn * _0xp.price;
+        }
+      }
+      for (const _0xi of _0xheals()) {
+        if (_0xneed > 0) _0xdrink(_0xi);
+      }
+      // 有開回城補貨：結束時低於門檻就照規則補回來
+      if (_0xp.restock) {
+        const _0xhave = __kPotCnt(_0xc, _0xp.name);
+        const _0xpl = __kRestockPlan(_0xc, _0xhave);
+        if (_0xpl && _0xhave <= _0xpl.at && _0xhave + _0xpl.buy > _0xpl.at) {
+          _0xbook(_0xpl.buy, 1);
+          _0xb6040(_0xp.name, _0xpl.buy);
+        }
+      }
+    };
     function _0x3415c6(_0x347da5, _0x117347) {
       const _0x2b705e = _0x29e19e;
       if (_0x24c05e === "lobby") {
@@ -21153,7 +21236,8 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       const __kOffZoneObj = _0x4e96bb;
       let __kOffDeaths = [];
       let __kOffRevCnt = 0; // 收益報告用：中途倒下又自動回去的次數
-      let __kOffScale = 1; // 收益報告用：超過 30 分鐘的部分按前 30 分鐘推算，死亡次數也一起放大
+      let __kOffDeathN = 0; // 收益報告用：超過 30 分鐘的部分按前 30 分鐘推算，死亡次數也一起放大
+      let __kOffPotOut = 0; // 藥水撐到第幾拍（0 = 全程夠喝）
       const __kOffExpPct = () => _0x2b705e.level >= _0xebb19 ? 100 : Math.max(0, Math.min(100, +(_0x2b705e.exp / _0xfe760b(_0x2b705e.level) * 100).toFixed(2)) || 0);
       const __kOffExpFrom = __kOffExpPct();
       const __kOffRevive = () => {
@@ -21192,212 +21276,226 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         }
         return _0x8c67a6;
       };
-      if (_0x37deb9 > 21600) {
-        const _0x5b193b = _0x2b705e.gold;
-        const _0x4262f5 = _0x57b956();
-        const _0x44479b = _0x2b705e.autoSpend || 0;
-        const _0xad836b = {};
-        for (const _0x56e6c1 of _0x10d6d6) {
-          if (_0x56e6c1.cls === _0x2b705e.cls && _0x56e6c1.kill) {
-            _0xad836b[_0x56e6c1.key] = _0x43dc67(_0x2b705e, _0x56e6c1).exp;
-          }
-        }
-        for (; _0x5940f8 < _0x118fd0 && (_0x24c05e === "combat" || __kOffRevive()); _0x5940f8++) {
-          _0xe98026 += 100;
-          _0x553644();
-        }
-        if (_0x24c05e === "combat" && _0x2b705e.hp > 0 && !_0x113bbf.died) {
-          const _0x1ca62a = (_0x37deb9 - _0x118fd0) / _0x118fd0;
-          __kOffScale = 1 + _0x1ca62a;
-          // 取樣期間的回城補貨照比例放大（金幣差額本來就會一起放大）
-          if (_0x113bbf.restock) {
-            for (const _0xkk of ["trips", "n", "gold"]) {
-              _0x113bbf.restock[_0xkk] = Math.round(_0x113bbf.restock[_0xkk] * (1 + _0x1ca62a));
+      // 一段一段結算：每段先真的打 30 分鐘，再往後推算到「時間到」或「藥水用完」為止。
+      // 藥水用完後再真的打下一段：沒藥水會倒下就停，不靠藥水也撐得住就繼續掛。
+      const __kSum = _0x113bbf;
+      for (let __kSegN = 1; _0x5940f8 < _0x37deb9; __kSegN++) {
+        const __kSeg0 = _0x5940f8;
+        const __kRev0 = __kOffRevCnt;
+        let __kSegScale = 1;
+        _0x113bbf = {
+          kills: 0,
+          exp: 0,
+          drops: {},
+          used: {},
+          pots: 0,
+          died: false
+        };
+        if (_0x37deb9 - __kSeg0 > 21600) {
+          const __kStock0 = __kHealStock(_0x2b705e);
+          const _0x5b193b = _0x2b705e.gold;
+          const _0x4262f5 = _0x57b956();
+          const _0x44479b = _0x2b705e.autoSpend || 0;
+          const _0xad836b = {};
+          for (const _0x56e6c1 of _0x10d6d6) {
+            if (_0x56e6c1.cls === _0x2b705e.cls && _0x56e6c1.kill) {
+              _0xad836b[_0x56e6c1.key] = _0x43dc67(_0x2b705e, _0x56e6c1).exp;
             }
           }
-          const _0x574a36 = _0x57b956();
-          const _0x548c1b = Math.round((_0x2b705e.gold - _0x5b193b - (_0x113bbf.sold || 0)) * _0x1ca62a);
-          const _0x339a97 = _0x113bbf.sold || 0;
-          _0x113bbf.sold = 0;
-          _0x2b705e.exp += Math.round(_0x113bbf.exp * _0x1ca62a);
-          _0x2b705e.kills += Math.round(_0x113bbf.kills * _0x1ca62a);
-          for (const _0x325778 of _0x10d6d6) {
-            if (_0x325778.cls === _0x2b705e.cls && _0x325778.kill && _0xad836b[_0x325778.key] != null) {
-              const _0x51387d = _0x43dc67(_0x2b705e, _0x325778);
-              const _0x244dba = _0x51387d.exp - _0xad836b[_0x325778.key];
-              if (_0x244dba > 0 && _0x51387d.lv < _0x325778.lv && _0x325778.kill[_0x51387d.lv]) {
-                _0x51387d.exp = Math.min(_0x325778.kill[_0x51387d.lv][0], _0x51387d.exp + Math.round(_0x244dba * _0x1ca62a));
+          for (; _0x5940f8 < __kSeg0 + _0x118fd0 && (_0x24c05e === "combat" || __kOffRevive()); _0x5940f8++) {
+            _0xe98026 += 100;
+            _0x553644();
+          }
+          if (_0x24c05e === "combat" && _0x2b705e.hp > 0 && !_0x113bbf.died) {
+            // 放大倍率以藥水能撐的時間為上限；第 10 段以後不再限制（只是避免極端情況算太久）
+            const __kPot = __kPotPlan(_0x2b705e, _0x113bbf, __kStock0, _0x5b193b);
+            const __kWant = (_0x37deb9 - __kSeg0 - _0x118fd0) / _0x118fd0;
+            const _0x1ca62a = __kSegN > 10 ? __kWant : Math.min(__kWant, __kPot.max);
+            const __kShort = _0x1ca62a < __kWant;
+            __kSegScale = 1 + _0x1ca62a;
+            const _0x574a36 = _0x57b956();
+            const _0x548c1b = Math.round((_0x2b705e.gold - _0x5b193b - (_0x113bbf.sold || 0) + __kPot.potGold) * _0x1ca62a);
+            const _0x339a97 = _0x113bbf.sold || 0;
+            _0x113bbf.sold = 0;
+            _0x2b705e.exp += Math.round(_0x113bbf.exp * _0x1ca62a);
+            _0x2b705e.kills += Math.round(_0x113bbf.kills * _0x1ca62a);
+            for (const _0x325778 of _0x10d6d6) {
+              if (_0x325778.cls === _0x2b705e.cls && _0x325778.kill && _0xad836b[_0x325778.key] != null) {
+                const _0x51387d = _0x43dc67(_0x2b705e, _0x325778);
+                const _0x244dba = _0x51387d.exp - _0xad836b[_0x325778.key];
+                if (_0x244dba > 0 && _0x51387d.lv < _0x325778.lv && _0x325778.kill[_0x51387d.lv]) {
+                  _0x51387d.exp = Math.min(_0x325778.kill[_0x51387d.lv][0], _0x51387d.exp + Math.round(_0x244dba * _0x1ca62a));
+                }
               }
             }
-          }
-          _0x2b705e.align = Math.min(_0x4213cd, (_0x2b705e.align || 0) + Math.round(_0x113bbf.kills * _0x1ca62a));
-          _0x2b705e.gold = Math.max(0, _0x2b705e.gold + _0x548c1b);
-          _0x2b705e.autoSpend = (_0x2b705e.autoSpend || 0) + Math.round(((_0x2b705e.autoSpend || 0) - _0x44479b) * _0x1ca62a);
-          for (const _0x2ca863 of new Set([...Object.keys(_0x4262f5), ...Object.keys(_0x574a36)])) {
-            const _0x3ceaad = Math.round(((_0x574a36[_0x2ca863] || 0) - (_0x4262f5[_0x2ca863] || 0)) * _0x1ca62a);
-            if (_0x3ceaad >= 0) {
-              continue;
-            }
-            // 有開自動補貨：推算期間藥水用到門檻以下就照規則補（扣金幣），不會推算到 0 瓶
-            if (_0x2ca863 === __kPotName((_0x2b705e.auto || {}).potType) + "|0" && +(_0x2b705e.auto || {}).restockAt > 0) {
-              const _0xkHave = __kPotCnt(_0x2b705e, _0x2ca863.slice(0, -2));
-              const _0xkLeft = _0xkHave + _0x3ceaad;
-              const _0xkPl = __kRestockPlan(_0x2b705e, _0xkLeft);
-              if (_0xkPl && _0xkLeft <= _0xkPl.at && _0xkPl.buy > 0) {
-                _0x2b705e.gold -= _0xkPl.buy * _0xkPl.price;
-                _0xb6040(_0xkPl.name, _0xkPl.buy);
-                const _0xkR = _0x113bbf.restock = _0x113bbf.restock || { trips: 0, n: 0, gold: 0 };
-                _0xkR.trips += Math.max(1, Math.round(_0xkPl.buy / Math.max(1, _0xkPl.to - _0xkPl.at)));
-                _0xkR.n += _0xkPl.buy;
-                _0xkR.gold += _0xkPl.buy * _0xkPl.price;
-                const _0xkUse = Math.min(_0xkHave + _0xkPl.buy, -_0x3ceaad);
-                const _0xkIt = _0x2b705e.inv.find(_0xq => _0xq.n === _0xkPl.name && !_0xq.en && !_0xq.lock && !_0xq.dia);
-                if (_0xkIt) {
-                  _0xkIt.cnt = Math.max(0, (_0xkIt.cnt || 0) - _0xkUse);
-                  if (!_0xkIt.cnt) {
-                    _0x2b705e.inv.splice(_0x2b705e.inv.indexOf(_0xkIt), 1);
-                  }
-                }
+            _0x2b705e.align = Math.min(_0x4213cd, (_0x2b705e.align || 0) + Math.round(_0x113bbf.kills * _0x1ca62a));
+            _0x2b705e.gold = Math.max(0, _0x2b705e.gold + _0x548c1b);
+            _0x2b705e.autoSpend = (_0x2b705e.autoSpend || 0) + Math.round(((_0x2b705e.autoSpend || 0) - _0x44479b - __kPot.directGold) * _0x1ca62a);
+            for (const _0x2ca863 of new Set([...Object.keys(_0x4262f5), ...Object.keys(_0x574a36)])) {
+              const _0x3ceaad = Math.round(((_0x574a36[_0x2ca863] || 0) - (_0x4262f5[_0x2ca863] || 0)) * _0x1ca62a);
+              if (_0x3ceaad >= 0) {
                 continue;
               }
-            }
-            const [_0x1de7e5, _0x1f4369] = _0x2ca863.split("|");
-            if (_0x1de7e5.startsWith("★")) {
-              continue;
-            }
-            const _0x2c7889 = _0x2b705e.inv.find(_0x29aa28 => _0x29aa28.n === _0x1de7e5 && (_0x29aa28.en || 0) === +_0x1f4369 && !_0x29aa28.lock && !_0x29aa28.dia);
-            if (_0x2c7889) {
-              _0x2c7889.cnt = Math.max(0, (_0x2c7889.cnt || 1) + _0x3ceaad);
-              if (!_0x2c7889.cnt) {
-                _0x2b705e.inv.splice(_0x2b705e.inv.indexOf(_0x2c7889), 1);
+              const [_0x1de7e5, _0x1f4369] = _0x2ca863.split("|");
+              // 回復藥水由 __kPotPay 統一扣
+              if (_0x1de7e5.startsWith("★") || !+_0x1f4369 && _0x2665cc(_0x1de7e5) > 0) {
+                continue;
               }
-            } else if (_0x3ceaad > 0) {
-              _0x2b705e.inv.push(+_0x1f4369 ? {
-                n: _0x1de7e5,
-                cnt: _0x3ceaad,
-                en: +_0x1f4369
-              } : {
-                n: _0x1de7e5,
-                cnt: _0x3ceaad
-              });
-            }
-          }
-          const _0x442674 = (_0x4167d7(_0x497ad9) || {}).name || "";
-          const _0x585f20 = /^(妖精森林周邊|眠龍洞穴[123]樓)$/.test(_0x442674);
-          const _0xd66c1b = {};
-          const _0x20c283 = (_0x61960b, _0x5273e6) => {
-            if (_0x5273e6 > 0) {
-              _0xd66c1b[_0x61960b] = (_0xd66c1b[_0x61960b] || 0) + _0x5273e6;
-            }
-          };
-          for (const [_0x177abb, _0x1fcedd] of Object.entries(_0x113bbf.mon || {})) {
-            const _0x32ad42 = Math.round(_0x1fcedd.c * _0x1ca62a);
-            const _0x49c19f = _0x44ea26[_0x177abb];
-            if (_0x49c19f) {
-              const _0x31e092 = _0x177abb === "扭曲的潔尼斯女王" ? _0x2cb18d("jenisDrop", 0.25) : 1;
-              const _0x5d7cb1 = _0x49c19f.map(([_0x5b4bfd, _0x542eb4]) => [_0x5b4bfd, _0x542eb4 * _0x3ac7e1() * _0x31e092]).concat(_0x46e609(_0x177abb).map(_0x29e415 => [_0x29e415, (_0x29e415.startsWith("★") ? _0x4c8eef() : _0x438a1c) * _0x3ac7e1()]));
-              for (const [_0x53d0da, _0x768ce8] of _0x5d7cb1) {
-                let _0x32fe3e = 0;
-                for (let _0x3322b7 = 0; _0x3322b7 < _0x32ad42; _0x3322b7++) {
-                  if (Math.random() * 100 < _0x768ce8) {
-                    _0x32fe3e++;
-                  }
+              const _0x2c7889 = _0x2b705e.inv.find(_0x29aa28 => _0x29aa28.n === _0x1de7e5 && (_0x29aa28.en || 0) === +_0x1f4369 && !_0x29aa28.lock && !_0x29aa28.dia);
+              if (_0x2c7889) {
+                _0x2c7889.cnt = Math.max(0, (_0x2c7889.cnt || 1) + _0x3ceaad);
+                if (!_0x2c7889.cnt) {
+                  _0x2b705e.inv.splice(_0x2b705e.inv.indexOf(_0x2c7889), 1);
                 }
-                _0x20c283(_0x53d0da, _0x32fe3e);
+              } else if (_0x3ceaad > 0) {
+                _0x2b705e.inv.push(+_0x1f4369 ? {
+                  n: _0x1de7e5,
+                  cnt: _0x3ceaad,
+                  en: +_0x1f4369
+                } : {
+                  n: _0x1de7e5,
+                  cnt: _0x3ceaad
+                });
               }
-            } else {
-              const _0x3c389a = _0x1fcedd.dr.filter(_0x18d18a => !_0x18d18a.startsWith("★"));
-              if (_0x3c389a.length) {
-                const _0x154c02 = _0x3ac7e1() * 0.35;
-                for (let _0x14c6dc = 0; _0x14c6dc < _0x32ad42; _0x14c6dc++) {
-                  if (Math.random() < _0x154c02) {
-                    _0x20c283(_0x3c389a[Math.floor(Math.random() * _0x3c389a.length)], 1);
-                  }
-                }
+            }
+            const _0x442674 = (_0x4167d7(_0x497ad9) || {}).name || "";
+            const _0x585f20 = /^(妖精森林周邊|眠龍洞穴[123]樓)$/.test(_0x442674);
+            const _0xd66c1b = {};
+            const _0x20c283 = (_0x61960b, _0x5273e6) => {
+              if (_0x5273e6 > 0) {
+                _0xd66c1b[_0x61960b] = (_0xd66c1b[_0x61960b] || 0) + _0x5273e6;
               }
-              for (const _0x573132 of _0x1fcedd.dr) {
-                if (_0x573132.startsWith("★")) {
-                  const _0x538fa7 = _0x4c8eef() * _0x3ac7e1();
-                  let _0x55f2c4 = 0;
-                  for (let _0x86dec8 = 0; _0x86dec8 < _0x32ad42; _0x86dec8++) {
-                    if (Math.random() * 100 < _0x538fa7) {
-                      _0x55f2c4++;
+            };
+            for (const [_0x177abb, _0x1fcedd] of Object.entries(_0x113bbf.mon || {})) {
+              const _0x32ad42 = Math.round(_0x1fcedd.c * _0x1ca62a);
+              const _0x49c19f = _0x44ea26[_0x177abb];
+              if (_0x49c19f) {
+                const _0x31e092 = _0x177abb === "扭曲的潔尼斯女王" ? _0x2cb18d("jenisDrop", 0.25) : 1;
+                const _0x5d7cb1 = _0x49c19f.map(([_0x5b4bfd, _0x542eb4]) => [_0x5b4bfd, _0x542eb4 * _0x3ac7e1() * _0x31e092]).concat(_0x46e609(_0x177abb).map(_0x29e415 => [_0x29e415, (_0x29e415.startsWith("★") ? _0x4c8eef() : _0x438a1c) * _0x3ac7e1()]));
+                for (const [_0x53d0da, _0x768ce8] of _0x5d7cb1) {
+                  let _0x32fe3e = 0;
+                  for (let _0x3322b7 = 0; _0x3322b7 < _0x32ad42; _0x3322b7++) {
+                    if (Math.random() * 100 < _0x768ce8) {
+                      _0x32fe3e++;
                     }
                   }
-                  _0x20c283(_0x573132, _0x55f2c4);
+                  _0x20c283(_0x53d0da, _0x32fe3e);
                 }
-              }
-              let _0x3577e9 = 0;
-              for (let _0x5e78b3 = 0; _0x5e78b3 < _0x32ad42; _0x5e78b3++) {
-                if (Math.random() < 0.15) {
-                  _0x3577e9++;
-                }
-              }
-              _0x20c283("紅色藥水", _0x3577e9);
-            }
-            if (_0x1fcedd.lv >= 40) {
-              for (const _0x3bb853 of Object.values(_0x2e919b)) {
-                let _0x5a01dd = 0;
-                for (let _0x2129be = 0; _0x2129be < _0x32ad42; _0x2129be++) {
-                  if (Math.random() * 100 < 0.05) {
-                    _0x5a01dd++;
+              } else {
+                const _0x3c389a = _0x1fcedd.dr.filter(_0x18d18a => !_0x18d18a.startsWith("★"));
+                if (_0x3c389a.length) {
+                  const _0x154c02 = _0x3ac7e1() * 0.35;
+                  for (let _0x14c6dc = 0; _0x14c6dc < _0x32ad42; _0x14c6dc++) {
+                    if (Math.random() < _0x154c02) {
+                      _0x20c283(_0x3c389a[Math.floor(Math.random() * _0x3c389a.length)], 1);
+                    }
                   }
                 }
-                _0x20c283(_0x3bb853, _0x5a01dd);
-              }
-            }
-            if (_0x2483cc[_0x177abb]) {
-              let _0x439f35 = 0;
-              for (let _0x2deb9e = 0; _0x2deb9e < _0x32ad42; _0x2deb9e++) {
-                if (Math.random() * 100 < _0x3ac7e1() * 0.01) {
-                  _0x439f35++;
-                }
-              }
-              _0x20c283(_0x2483cc[_0x177abb], _0x439f35);
-            }
-            if (_0x585f20) {
-              for (const _0x25fe88 of ["元素石", "粗糙的米索莉塊", "精靈玉"]) {
-                let _0x30899a = 0;
-                for (let _0x323e62 = 0; _0x323e62 < _0x32ad42; _0x323e62++) {
-                  if (Math.random() * 100 < _0x3ac7e1() * 3 * __kWorldTree(_0x2b705e)) {
-                    _0x30899a++;
+                for (const _0x573132 of _0x1fcedd.dr) {
+                  if (_0x573132.startsWith("★")) {
+                    const _0x538fa7 = _0x4c8eef() * _0x3ac7e1();
+                    let _0x55f2c4 = 0;
+                    for (let _0x86dec8 = 0; _0x86dec8 < _0x32ad42; _0x86dec8++) {
+                      if (Math.random() * 100 < _0x538fa7) {
+                        _0x55f2c4++;
+                      }
+                    }
+                    _0x20c283(_0x573132, _0x55f2c4);
                   }
                 }
-                _0x20c283(_0x25fe88, _0x30899a);
+                let _0x3577e9 = 0;
+                for (let _0x5e78b3 = 0; _0x5e78b3 < _0x32ad42; _0x5e78b3++) {
+                  if (Math.random() < 0.15) {
+                    _0x3577e9++;
+                  }
+                }
+                _0x20c283("紅色藥水", _0x3577e9);
+              }
+              if (_0x1fcedd.lv >= 40) {
+                for (const _0x3bb853 of Object.values(_0x2e919b)) {
+                  let _0x5a01dd = 0;
+                  for (let _0x2129be = 0; _0x2129be < _0x32ad42; _0x2129be++) {
+                    if (Math.random() * 100 < 0.05) {
+                      _0x5a01dd++;
+                    }
+                  }
+                  _0x20c283(_0x3bb853, _0x5a01dd);
+                }
+              }
+              if (_0x2483cc[_0x177abb]) {
+                let _0x439f35 = 0;
+                for (let _0x2deb9e = 0; _0x2deb9e < _0x32ad42; _0x2deb9e++) {
+                  if (Math.random() * 100 < _0x3ac7e1() * 0.01) {
+                    _0x439f35++;
+                  }
+                }
+                _0x20c283(_0x2483cc[_0x177abb], _0x439f35);
+              }
+              if (_0x585f20) {
+                for (const _0x25fe88 of ["元素石", "粗糙的米索莉塊", "精靈玉"]) {
+                  let _0x30899a = 0;
+                  for (let _0x323e62 = 0; _0x323e62 < _0x32ad42; _0x323e62++) {
+                    if (Math.random() * 100 < _0x3ac7e1() * 3 * __kWorldTree(_0x2b705e)) {
+                      _0x30899a++;
+                    }
+                  }
+                  _0x20c283(_0x25fe88, _0x30899a);
+                }
               }
             }
-          }
-          for (const [_0x2b8f47, _0x47fe91] of Object.entries(_0xd66c1b)) {
-            const _0x380ec6 = _0x2b705e.inv.find(_0x2b523d => _0x2b523d.n === _0x2b8f47 && !_0x2b523d.en && !_0x2b523d.lock && !_0x2b523d.dia);
-            if (_0x380ec6) {
-              _0x380ec6.cnt = (_0x380ec6.cnt || 1) + _0x47fe91;
-            } else {
-              _0x2b705e.inv.push({
-                n: _0x2b8f47,
-                cnt: _0x47fe91
-              });
+            for (const [_0x2b8f47, _0x47fe91] of Object.entries(_0xd66c1b)) {
+              const _0x380ec6 = _0x2b705e.inv.find(_0x2b523d => _0x2b523d.n === _0x2b8f47 && !_0x2b523d.en && !_0x2b523d.lock && !_0x2b523d.dia);
+              if (_0x380ec6) {
+                _0x380ec6.cnt = (_0x380ec6.cnt || 1) + _0x47fe91;
+              } else {
+                _0x2b705e.inv.push({
+                  n: _0x2b8f47,
+                  cnt: _0x47fe91
+                });
+              }
+              _0x113bbf.drops[_0x2b8f47] = (_0x113bbf.drops[_0x2b8f47] || 0) + _0x47fe91;
             }
-            _0x113bbf.drops[_0x2b8f47] = (_0x113bbf.drops[_0x2b8f47] || 0) + _0x47fe91;
-          }
-          _0x28235e(_0x2b705e);
-          _0x113bbf.sold = (_0x113bbf.sold || 0) + _0x339a97 * 0;
-          (_0x374456 => {
-            for (const _0x10bc3a of Object.keys(_0x374456)) {
-              _0x374456[_0x10bc3a] = Math.round(_0x374456[_0x10bc3a] * (1 + _0x1ca62a));
+            _0x28235e(_0x2b705e);
+            _0x113bbf.sold = (_0x113bbf.sold || 0) + _0x339a97 * 0;
+            (_0x374456 => {
+              for (const _0x10bc3a of Object.keys(_0x374456)) {
+                if (_0x2665cc(_0x10bc3a) > 0) {
+                  continue;
+                }
+                _0x374456[_0x10bc3a] = Math.round(_0x374456[_0x10bc3a] * (1 + _0x1ca62a));
+              }
+            })(_0x113bbf.used);
+            __kPotPay(_0x2b705e, _0x113bbf, __kPot, __kPot.use * _0x1ca62a);
+            _0x113bbf.sold &&= Math.round(_0x113bbf.sold * (1 + _0x1ca62a));
+            _0x113bbf.exp = Math.round(_0x113bbf.exp * (1 + _0x1ca62a));
+            _0x113bbf.kills = Math.round(_0x113bbf.kills * (1 + _0x1ca62a));
+            _0xc5267f(_0x2b705e);
+            _0x5940f8 = __kShort ? Math.max(_0x5940f8, Math.min(_0x37deb9, __kSeg0 + Math.round(_0x118fd0 * __kSegScale))) : _0x37deb9;
+            if (__kShort) {
+              __kOffPotOut ||= _0x5940f8;
             }
-          })(_0x113bbf.used);
-          _0x113bbf.sold &&= Math.round(_0x113bbf.sold * (1 + _0x1ca62a));
-          _0x113bbf.exp = Math.round(_0x113bbf.exp * (1 + _0x1ca62a));
-          _0x113bbf.kills = Math.round(_0x113bbf.kills * (1 + _0x1ca62a));
-          _0xc5267f(_0x2b705e);
-          _0x5940f8 = _0x37deb9;
+          }
+        } else {
+          for (; _0x5940f8 < _0x37deb9 && (_0x24c05e === "combat" || __kOffRevive()); _0x5940f8++) {
+            _0xe98026 += 100;
+            _0x553644();
+          }
         }
-      } else {
-        for (; _0x5940f8 < _0x37deb9 && (_0x24c05e === "combat" || __kOffRevive()); _0x5940f8++) {
-          _0xe98026 += 100;
-          _0x553644();
+        const __kRun = _0x113bbf;
+        __kOffDeathN += (__kOffRevCnt - __kRev0) * __kSegScale;
+        __kSum.kills += __kRun.kills;
+        __kSum.exp += __kRun.exp;
+        __kSum.died = __kRun.died;
+        for (const [_0xto, _0xfrom] of [[__kSum.drops, __kRun.drops], [__kSum.used, __kRun.used]].concat(__kRun.restock ? [[__kSum.restock = __kSum.restock || {}, __kRun.restock]] : [])) {
+          for (const _0xk of Object.keys(_0xfrom)) {
+            _0xto[_0xk] = (_0xto[_0xk] || 0) + _0xfrom[_0xk];
+          }
+        }
+        if (_0x24c05e !== "combat" || !(_0x2b705e.hp > 0) || __kRun.died) {
+          break;
         }
       }
+      _0x113bbf = __kSum;
       for (const _0x2cb1e5 of Object.keys(_0x2b705e.buffs)) {
         _0x2b705e.buffs[_0x2cb1e5] -= _0xe98026;
       }
@@ -21431,6 +21529,9 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       const _0x4b4f73 = Math.round(_0x5940f8 / 10);
       const _0x6f2d9b = Object.entries(_0x5b42a0.used).map(([_0x272c2b, _0x2fbd98]) => _0x272c2b + " ×" + _0x2fbd98).join("、") || "無";
       _0xbe0b42((_0x117347 ? "🌙 離線掛機" : "⚡ 快速狩獵") + " " + _0x4e96bb.name + " " + (_0x4b4f73 >= 3600 ? Math.floor(_0x4b4f73 / 3600) + " 小時 " + Math.floor(_0x4b4f73 % 3600 / 60) + " 分" : _0x4b4f73 >= 60 ? Math.floor(_0x4b4f73 / 60) + " 分 " + _0x4b4f73 % 60 + " 秒" : _0x4b4f73 + " 秒") + "：擊殺 " + _0x5b42a0.kills + " 隻、經驗 +" + _0x5b42a0.exp + "、消耗 " + _0x6f2d9b);
+      if (__kOffPotOut) {
+        _0xbe0b42("🧪 藥水約在第 " + Math.floor(__kOffPotOut / 36000) + " 小時 " + Math.floor(__kOffPotOut % 36000 / 600) + " 分用完，之後照沒有藥水計算");
+      }
       if (_0x5b42a0.restock && _0x5b42a0.restock.n) {
         _0xbe0b42("🧪 掛機期間自動回城補貨 " + _0x5b42a0.restock.trips + " 次，共買 " + _0x5b42a0.restock.n.toLocaleString() + " 瓶藥水（-" + _0x5b42a0.restock.gold.toLocaleString() + " 金）");
       }
@@ -21447,7 +21548,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
         mode: _0x117347 ? "afk" : "quick",
         zone: _0x4e96bb.name,
         name: _0x2b705e.name,
-        deaths: Math.round(__kOffRevCnt * __kOffScale) + (_0x5b42a0.died ? 1 : 0),
+        deaths: Math.round(__kOffDeathN) + (_0x5b42a0.died ? 1 : 0),
         expPctFrom: __kOffExpFrom,
         expPctTo: __kOffExpPct(),
         used: Object.entries(_0x5b42a0.used).map(([_0x1f06d2, _0x587bf3]) => {
