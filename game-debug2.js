@@ -32516,6 +32516,42 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
           _0x27779d();
         }
       },
+      // 一鍵強化安定（身上裝備）：用一般卷軸連續強化到安定值；安定值以內不會爆，卷軸不夠就停
+      enhanceSafeEq(_0xkSlot) {
+        const _0xkIt = _0x29e19e.eq[_0xkSlot];
+        if (!_0xkIt) {
+          return;
+        }
+        if (_0xkIt.lock) {
+          return _0x2cd23c("「" + _0x52136d(_0xkIt) + "」已上鎖，請先解鎖再強化");
+        }
+        const _0xkDef = _0x213e7d(_0xkIt.n) || {};
+        const _0xkSafe = +_0xkDef.safe || 0;
+        const _0xkFrom = _0xkIt.en || 0;
+        if (!_0x65c798(_0xkIt.n)) {
+          return _0x2cd23c("這件裝備無法強化");
+        }
+        if (_0xkFrom >= _0xkSafe) {
+          return _0x2cd23c("已經在安定值 +" + _0xkSafe + " 以上了");
+        }
+        const _0xkScroll = _0x3df21a(_0xkDef.type, false);
+        if (!_0x1a5940(_0xkScroll)) {
+          return _0x2cd23c("需要「" + _0xkScroll + "」");
+        }
+        let _0xkUsed = 0;
+        for (let _0xkI = 0; _0xkI < 100 && (_0xkIt.en || 0) < _0xkSafe && _0x1a5940(_0xkScroll); _0xkI++) {
+          const _0xkPrev = _0xkIt.en || 0;
+          const _0xkR = _0x5ded31(_0x29e19e, _0xkIt, () => delete _0x29e19e.eq[_0xkSlot], false);
+          _0xkUsed++;
+          if (_0xkR === false || (_0xkIt.en || 0) === _0xkPrev) {
+            break;
+          }
+        }
+        if (_0x29e19e.eq[_0xkSlot] === _0xkIt) {
+          _0xbe0b42("一鍵強化安定：" + _0xkIt.n + " +" + _0xkFrom + " → +" + (_0xkIt.en || 0) + "（用掉 " + _0xkUsed + " 張" + _0xkScroll + "）" + ((_0xkIt.en || 0) < _0xkSafe ? "，卷軸不夠，停在這裡" : ""));
+        }
+        _0x27779d();
+      },
       enhanceInv(_0x3d80e0, _0x4d33ac, _0x24989a) {
         const _0x52b49e = _0x414b19(_0x3d80e0, _0x24989a);
         if (_0x52b49e) {
@@ -34765,7 +34801,7 @@ const __kNT = {training:"town_talking",talking_island:"town_talking",talking_isl
       _0x122080.last = _0x84316d;
       return false;
     }
-    const _0x412fcd = new Set(["createChar", "deleteChar", "equip", "unequip", "buyItem", "useItem", "learnBook", "enhance", "enhanceInv", "enhanceSafeInv", "allocStat", "masteryAuraActivate", "mockMasteryAbility", "masteryContribute", "masteryBreakthrough", "polyPick", "polyCancel", "polyUnlock", "bianBless", "bianUncurse", "craftAction", "scrollRefine", "prayBless", "prayReroll", "bossAction", "bossKillAck", "codexReg", "pandora", "pandora10", "wbGacha", "trialExchange", "sellItem", "sellItemAll", "doExchange", "chooseElfEle", "petMasteryUp", "petMasteryReset", "pledgeInvest"]);
+    const _0x412fcd = new Set(["createChar", "deleteChar", "equip", "unequip", "buyItem", "useItem", "learnBook", "enhance", "enhanceInv", "enhanceSafeInv", "enhanceSafeEq", "allocStat", "masteryAuraActivate", "mockMasteryAbility", "masteryContribute", "masteryBreakthrough", "polyPick", "polyCancel", "polyUnlock", "bianBless", "bianUncurse", "craftAction", "scrollRefine", "prayBless", "prayReroll", "bossAction", "bossKillAck", "codexReg", "pandora", "pandora10", "wbGacha", "trialExchange", "sellItem", "sellItemAll", "doExchange", "chooseElfEle", "petMasteryUp", "petMasteryReset", "pledgeInvest"]);
     function _0x12d6f4(_0x146e4f, _0x279363, _0x2600cf) {
       _0x2600cf = _0x2600cf || _0x29e19e;
       if (_0x2134e9 && _0x2134e9.log && _0x2600cf) {
